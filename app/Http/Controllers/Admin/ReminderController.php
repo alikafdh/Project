@@ -7,6 +7,7 @@ use App\Models\KlasterILP;
 use App\Models\Reminder;
 use App\Models\ReminderLog;
 use App\Services\WhatsAppGatewayService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,11 +16,11 @@ use Illuminate\View\View;
 class ReminderController extends Controller
 {
     /**
-     * Helper untuk memformat nomor telepon ke format E.164 (+628...).
+     * Format nomor telepon ke standar E.164 (+628...).
      */
     private function formatPhoneNumber(string $phone): string
     {
-        $clean = preg_replace('/[^0-9]/', '', $phone);
+        $clean = preg_replace('/[^0-9]/', '', $phone) ?? '';
 
         if (str_starts_with($clean, '0')) {
             return '+62' . substr($clean, 1);
@@ -29,15 +30,133 @@ class ReminderController extends Controller
             return '+' . $clean;
         }
 
-        if (!str_starts_with($phone, '+')) {
-            return '+62' . $clean;
-        }
-
-        return $phone;
+        return '+62' . $clean;
     }
 
     /**
-     * TAB 1: Daftar Pasien Terdaftar.
+     * Validasi payload reminder pasien & jadwal.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateReminder(Request $request): array
+    {
+        return $request->validate([
+            'nama_pasien'      => ['required', 'string', 'max:100'],
+            'nomor_wa'         => ['required', 'string', 'max:30'],
+            'klaster_id'       => ['required', 'exists:klaster_ilp,id'],
+            'tipe_interval'    => ['nullable', 'in:sekali,bulanan'],
+            'hari_ke'          => ['nullable', 'integer', 'min:1', 'max:31'],
+            'tanggal_spesifik' => ['nullable', 'date'],
+            'jam_kirim'        => ['nullable', 'string'],
+            'jadwal'           => ['nullable', 'string', 'max:100'],
+            'template_pesan'   => ['required', 'string'],
+            'status'           => ['required', 'in:aktif,nonaktif'],
+        ]);
+    }
+
+    /**
+     * Normalisasi atribut reminder termasuk label jadwal dan next_run_at.
+     *
+     * @param array<string, mixed> $validated
+     * @return array<string, mixed>
+     */
+    private function prepareReminderAttributes(array $validated): array
+    {
+        if (isset($validated['nomor_wa'])) {
+            $validated['nomor_wa'] = $this->formatPhoneNumber((string) $validated['nomor_wa']);
+        }
+
+        $validated['tipe_interval'] = $validated['tipe_interval'] ?? 'bulanan';
+
+        $jam = (string) ($validated['jam_kirim'] ?? '08:00:00');
+        if (strlen($jam) === 5) {
+            $jam .= ':00';
+        }
+        $validated['jam_kirim'] = $jam;
+
+        if ($validated['tipe_interval'] === 'bulanan') {
+            $validated['tanggal_spesifik'] = null;
+            $validated['hari_ke'] = (int) ($validated['hari_ke'] ?? now()->day);
+            if (empty($validated['jadwal'])) {
+                $validated['jadwal'] = 'Setiap Tgl ' . $validated['hari_ke'];
+            }
+        } else {
+            $validated['hari_ke'] = null;
+            if (empty($validated['jadwal']) && ! empty($validated['tanggal_spesifik'])) {
+                $validated['jadwal'] = 'Sekali Jalan (' . $validated['tanggal_spesifik'] . ')';
+            }
+        }
+
+        $validated['next_run_at'] = $this->computeNextRunAt(
+            $validated['status'],
+            $validated['tipe_interval'],
+            $validated['hari_ke'],
+            $validated['tanggal_spesifik'] ?? null,
+            $validated['jam_kirim']
+        );
+
+        return $validated;
+    }
+
+    /**
+     * Hitung timestamp eksekusi berikutnya untuk cron scheduler.
+     */
+    private function computeNextRunAt(
+        string $status,
+        string $tipeInterval,
+        ?int $hariKe,
+        ?string $tanggalSpesifik,
+        string $jamKirim
+    ): ?Carbon {
+        if ($status !== 'aktif') {
+            return null;
+        }
+
+        if ($tipeInterval === 'sekali') {
+            if (empty($tanggalSpesifik)) {
+                return null;
+            }
+
+            return Carbon::parse($tanggalSpesifik . ' ' . $jamKirim);
+        }
+
+        $now = now();
+        $targetDay = min($hariKe ?? $now->day, $now->daysInMonth);
+        $candidate = Carbon::parse($now->format('Y-m-') . str_pad((string) $targetDay, 2, '0', STR_PAD_LEFT) . ' ' . $jamKirim);
+
+        if ($candidate->lt($now)) {
+            $nextMonth = $now->copy()->addMonthNoOverflow();
+            $nextDay = min($hariKe ?? $now->day, $nextMonth->daysInMonth);
+            $candidate = Carbon::parse($nextMonth->format('Y-m-') . str_pad((string) $nextDay, 2, '0', STR_PAD_LEFT) . ' ' . $jamKirim);
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Ganti placeholder token template pesan.
+     */
+    private function renderTemplateMessage(Reminder $reminder): string
+    {
+        return str_replace(
+            ['{nama_pasien}', '{tanggal}', '{nama_puskesmas}'],
+            [$reminder->nama_pasien, now()->translatedFormat('d F Y'), 'UPTD Puskesmas Cilimus'],
+            $reminder->template_pesan ?? 'Yth. Pasien Puskesmas Cilimus, ini adalah pesan pengingat jadwal pemeriksaan Anda.'
+        );
+    }
+
+    /**
+     * Format respon gateway agar aman disimpan ke kolom keterangan (max 255).
+     */
+    private function formatGatewayResponse(mixed $response, string $fallback): string
+    {
+        $text = is_array($response) ? json_encode($response) : (string) ($response ?? $fallback);
+
+        return mb_strimwidth((string) $text, 0, 220, '...');
+    }
+
+    /**
+     * TAB 1: Daftar & Pengelolaan Pasien Reminder.
      */
     public function patients(Request $request): View
     {
@@ -51,22 +170,38 @@ class ReminderController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('tipe_interval')) {
+            $query->where('tipe_interval', $request->tipe_interval);
+        }
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama_pasien', 'like', "%{$search}%")
-                  ->orWhere('nomor_wa', 'like', "%{$search}%");
+                    ->orWhere('nomor_wa', 'like', "%{$search}%")
+                    ->orWhere('jadwal', 'like', "%{$search}%");
             });
         }
 
         $patients = $query->paginate(10)->withQueryString();
-        $klasters = KlasterILP::all();
+        $klasters = KlasterILP::orderBy('id')->get();
 
-        // Metrik Ringkasan Pasien
+        $now = now();
+        $todayDay = (int) $now->format('j');
+        $todayDate = $now->toDateString();
+
         $totalPatients = Reminder::count();
         $activePatients = Reminder::where('status', 'aktif')->count();
         $inactivePatients = Reminder::where('status', 'nonaktif')->count();
-        $scheduledThisWeek = Reminder::where('status', 'aktif')->count();
+        $scheduledThisWeek = Reminder::where('status', 'aktif')
+            ->where(function ($q) use ($todayDay, $todayDate) {
+                $q->where(function ($sub) use ($todayDay) {
+                    $sub->where('tipe_interval', 'bulanan')->where('hari_ke', $todayDay);
+                })->orWhere(function ($sub) use ($todayDate) {
+                    $sub->where('tipe_interval', 'sekali')->whereDate('tanggal_spesifik', $todayDate);
+                });
+            })
+            ->count();
 
         return view('admin.reminders.patients', compact(
             'patients',
@@ -79,133 +214,165 @@ class ReminderController extends Controller
     }
 
     /**
-     * Simpan pendaftaran pasien baru.
+     * Simpan pendaftaran pasien & jadwal baru.
      */
     public function storePatient(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_pasien'      => ['required', 'string', 'max:100'],
-            'nomor_wa'         => ['required', 'string', 'max:30'],
-            'klaster_id'       => ['required', 'exists:klaster_ilp,id'],
-            'jadwal'           => ['nullable', 'string', 'max:100'],
-            'template_pesan'   => ['required', 'string'],
-            'status'           => ['required', 'in:aktif,nonaktif'],
-            'tipe_interval'    => ['nullable', 'in:sekali,bulanan'],
-            'hari_ke'          => ['nullable', 'integer', 'min:1', 'max:31'],
-            'tanggal_spesifik' => ['nullable', 'date'],
-            'jam_kirim'        => ['nullable', 'string'],
-        ]);
+        $attributes = $this->prepareReminderAttributes($this->validateReminder($request));
+        Reminder::create($attributes);
 
-        $validated['nomor_wa'] = $this->formatPhoneNumber($validated['nomor_wa']);
-        $validated['tipe_interval'] = $validated['tipe_interval'] ?? 'bulanan';
-        $validated['jam_kirim'] = $validated['jam_kirim'] ?? '08:00:00';
-
-        if ($validated['tipe_interval'] === 'bulanan' && empty($validated['jadwal'])) {
-            $validated['jadwal'] = 'Setiap Tgl ' . ($validated['hari_ke'] ?? 1);
-        }
-
-        Reminder::create($validated);
-
-        return redirect()->route('admin.reminders.patients')->with('success', 'Pasien baru berhasil didaftarkan ke sistem reminder WhatsApp.');
+        return redirect()->route('admin.reminders.patients')
+            ->with('success', 'Pasien baru dan jadwal reminder WhatsApp berhasil disimpan.');
     }
 
     /**
-     * TAB 2: Jadwal & Template Pesan Pengingat.
+     * Perbarui data pasien, jadwal, dan template pesan.
      */
-    public function schedules(Request $request): View
+    public function update(Request $request, Reminder $reminder): RedirectResponse
     {
-        $query = Reminder::with('klaster')->latest();
+        $attributes = $this->prepareReminderAttributes($this->validateReminder($request));
+        $reminder->update($attributes);
 
-        if ($request->filled('klaster_id')) {
-            $query->where('klaster_id', $request->klaster_id);
-        }
+        return back()->with('success', "Data reminder untuk {$reminder->nama_pasien} berhasil diperbarui.");
+    }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
+    /**
+     * Ubah status aktif/nonaktif reminder secara cepat.
+     */
+    public function toggleStatus(Reminder $reminder): RedirectResponse
+    {
+        $newStatus = $reminder->status === 'aktif' ? 'nonaktif' : 'aktif';
+        $nextRunAt = $this->computeNextRunAt(
+            $newStatus,
+            $reminder->tipe_interval,
+            $reminder->hari_ke,
+            $reminder->tanggal_spesifik?->toDateString(),
+            $reminder->jam_kirim ?? '08:00:00'
+        );
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_pasien', 'like', "%{$search}%")
-                  ->orWhere('jadwal', 'like', "%{$search}%")
-                  ->orWhere('template_pesan', 'like', "%{$search}%");
-            });
-        }
+        $reminder->update([
+            'status'      => $newStatus,
+            'next_run_at' => $nextRunAt,
+        ]);
 
-        $reminders = $query->paginate(10)->withQueryString();
-        $klasters = KlasterILP::all();
+        $label = $newStatus === 'aktif' ? 'diaktifkan' : 'dinonaktifkan';
 
-        // Metrik Ringkasan Jadwal
+        return back()->with('success', "Reminder untuk {$reminder->nama_pasien} berhasil {$label}.");
+    }
+
+    /**
+     * Hapus data reminder pasien beserta riwayat lognya (cascade).
+     */
+    public function destroy(Reminder $reminder): RedirectResponse
+    {
+        $nama = $reminder->nama_pasien;
+        $reminder->delete();
+
+        return redirect()->route('admin.reminders.patients')
+            ->with('success', "Data reminder {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * TAB 2: Pengaturan Jadwal, Template Pesan & Uji Gateway Fonnte.
+     */
+    public function schedules(): View
+    {
+        $allPatients = Reminder::with('klaster')
+            ->orderBy('nama_pasien')
+            ->get();
+
+        $upcomingReminders = Reminder::with('klaster')
+            ->where('status', 'aktif')
+            ->orderByRaw('COALESCE(next_run_at, created_at) asc')
+            ->take(6)
+            ->get();
+
+        $klasters = KlasterILP::withCount([
+            'reminders' => fn ($q) => $q->where('status', 'aktif'),
+        ])->orderBy('id')->get();
+
         $totalSchedules = Reminder::where('status', 'aktif')->count();
         $totalPatients = Reminder::count();
-        $totalSentThisMonth = ReminderLog::where('status', 'berhasil')->whereMonth('waktu_kirim', now()->month)->count();
+        $totalSentThisMonth = ReminderLog::where('status', 'berhasil')
+            ->whereMonth('waktu_kirim', now()->month)
+            ->whereYear('waktu_kirim', now()->year)
+            ->count();
         $allLogsCount = ReminderLog::count();
-        $successRate = $allLogsCount > 0 ? round((ReminderLog::where('status', 'berhasil')->count() / $allLogsCount) * 100, 1) : 100;
+        $successRate = $allLogsCount > 0
+            ? round((ReminderLog::where('status', 'berhasil')->count() / $allLogsCount) * 100, 1)
+            : 100;
+
+        $apiKey = (string) config('services.whatsapp.api_key', '');
+        $apiUrl = (string) config('services.whatsapp.api_url', 'https://api.fonnte.com/send');
+        $isFonnteConfigured = trim($apiKey) !== '' && $apiKey !== 'demo-fonnte-token-cilimus';
 
         return view('admin.reminders.schedules', compact(
-            'reminders',
+            'allPatients',
+            'upcomingReminders',
             'klasters',
             'totalSchedules',
             'totalPatients',
             'totalSentThisMonth',
-            'successRate'
+            'successRate',
+            'isFonnteConfigured',
+            'apiUrl'
         ));
     }
 
     /**
-     * Buat jadwal baru dan simpan template pesan.
+     * Terapkan jadwal/template pada pasien terdaftar atau simpan entri jadwal baru.
      */
     public function storeSchedule(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_pasien'      => ['required', 'string', 'max:100'],
-            'nomor_wa'         => ['required', 'string', 'max:30'],
-            'klaster_id'       => ['required', 'exists:klaster_ilp,id'],
-            'tipe_interval'    => ['required', 'in:sekali,bulanan'],
-            'hari_ke'          => ['nullable', 'integer', 'min:1', 'max:31'],
-            'tanggal_spesifik' => ['nullable', 'date'],
-            'jam_kirim'        => ['required', 'string'],
-            'jadwal'           => ['nullable', 'string', 'max:100'],
-            'template_pesan'   => ['required', 'string'],
-            'status'           => ['required', 'in:aktif,nonaktif'],
-        ]);
+        if ($request->filled('reminder_id')) {
+            $validated = $request->validate([
+                'reminder_id'      => ['required', 'exists:reminders,id'],
+                'tipe_interval'    => ['required', 'in:sekali,bulanan'],
+                'hari_ke'          => ['nullable', 'integer', 'min:1', 'max:31'],
+                'tanggal_spesifik' => ['nullable', 'date'],
+                'jam_kirim'        => ['required', 'string'],
+                'jadwal'           => ['nullable', 'string', 'max:100'],
+                'template_pesan'   => ['required', 'string'],
+                'status'           => ['required', 'in:aktif,nonaktif'],
+            ]);
 
-        $validated['nomor_wa'] = $this->formatPhoneNumber($validated['nomor_wa']);
+            $reminder = Reminder::findOrFail($validated['reminder_id']);
+            unset($validated['reminder_id']);
 
-        if ($validated['tipe_interval'] === 'bulanan' && empty($validated['jadwal'])) {
-            $validated['jadwal'] = 'Setiap Tgl ' . ($validated['hari_ke'] ?? 1);
-        } elseif ($validated['tipe_interval'] === 'sekali' && empty($validated['jadwal']) && !empty($validated['tanggal_spesifik'])) {
-            $validated['jadwal'] = 'Sekali Jalan (' . $validated['tanggal_spesifik'] . ')';
+            $attributes = $this->prepareReminderAttributes($validated);
+            $reminder->update($attributes);
+
+            return redirect()->route('admin.reminders.schedules')
+                ->with('success', "Jadwal dan template pesan untuk {$reminder->nama_pasien} berhasil diperbarui.");
         }
 
-        Reminder::create($validated);
+        $attributes = $this->prepareReminderAttributes($this->validateReminder($request));
+        Reminder::create($attributes);
 
-        return redirect()->route('admin.reminders.schedules')->with('success', 'Jadwal dan konfigurasi template reminder berhasil disimpan.');
+        return redirect()->route('admin.reminders.schedules')
+            ->with('success', 'Jadwal dan konfigurasi template reminder berhasil disimpan.');
     }
 
     /**
-     * Uji coba pengiriman pesan WhatsApp Gateway.
+     * Uji coba pengiriman pesan WhatsApp Gateway (Fonnte).
      */
     public function sendTest(Request $request, WhatsAppGatewayService $gateway): RedirectResponse
     {
         $validated = $request->validate([
             'reminder_id'  => ['nullable', 'exists:reminders,id'],
             'target_phone' => ['nullable', 'string', 'max:30'],
-            'message'      => ['nullable', 'string'],
+            'message'      => ['nullable', 'string', 'max:2000'],
         ]);
 
-        if (!empty($validated['reminder_id'])) {
+        if (! empty($validated['reminder_id'])) {
             $reminder = Reminder::findOrFail($validated['reminder_id']);
-            $targetPhone = !empty($validated['target_phone']) 
-                ? $this->formatPhoneNumber($validated['target_phone']) 
+            $targetPhone = ! empty($validated['target_phone'])
+                ? $this->formatPhoneNumber($validated['target_phone'])
                 : $reminder->nomor_wa;
 
-            $pesan = str_replace(
-                ['{nama_pasien}', '{tanggal}', '{nama_puskesmas}'],
-                [$reminder->nama_pasien, now()->translatedFormat('d F Y'), 'UPTD Puskesmas Cilimus'],
-                $reminder->template_pesan ?? 'Uji coba pesan reminder UPTD Puskesmas Cilimus'
-            );
+            $pesan = ! empty($validated['message'])
+                ? $validated['message']
+                : $this->renderTemplateMessage($reminder);
         } else {
             $targetPhone = $this->formatPhoneNumber($validated['target_phone'] ?? '+6281234567890');
             $pesan = $validated['message'] ?? 'Uji coba transmisi pesan WhatsApp Gateway UPTD Puskesmas Cilimus pada ' . now()->format('d/m/Y H:i:s');
@@ -213,10 +380,8 @@ class ReminderController extends Controller
         }
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
-        $isSuccess = $result['success'] ?? false;
-        $keterangan = is_array($result['response'] ?? null) 
-            ? json_encode($result['response']) 
-            : ($result['response'] ?? 'Uji coba transmisi selesai');
+        $isSuccess = (bool) ($result['success'] ?? false);
+        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Uji coba transmisi selesai');
 
         if ($reminder) {
             ReminderLog::create([
@@ -242,11 +407,13 @@ class ReminderController extends Controller
     {
         $query = ReminderLog::with('reminder.klaster')->latest('waktu_kirim');
 
-        if ($request->filled('nama_reminder')) {
+        if ($request->filled('reminder_id')) {
+            $query->where('reminder_id', $request->reminder_id);
+        } elseif ($request->filled('nama_reminder')) {
             $search = $request->nama_reminder;
             $query->whereHas('reminder', function ($q) use ($search) {
                 $q->where('nama_pasien', 'like', "%{$search}%")
-                  ->orWhere('jadwal', 'like', "%{$search}%");
+                    ->orWhere('jadwal', 'like', "%{$search}%");
             });
         }
 
@@ -260,12 +427,10 @@ class ReminderController extends Controller
 
         $logs = $query->paginate(15)->withQueryString();
 
-        // Metrik Ringkasan Log
         $totalSent = ReminderLog::where('status', 'berhasil')->count();
         $totalFailed = ReminderLog::where('status', 'gagal')->count();
         $totalPending = ReminderLog::where('status', 'pending')->count();
 
-        // Data daftar reminder untuk dropdown filter nama reminder
         $allReminders = Reminder::select('id', 'nama_pasien', 'jadwal')->orderBy('nama_pasien')->get();
 
         return view('admin.reminders.logs', compact(
@@ -287,15 +452,13 @@ class ReminderController extends Controller
         $targetPhone = $log->reminder->nomor_wa ?? null;
         $pesan = $log->pesan_terkirim;
 
-        if (!$targetPhone) {
+        if (! $targetPhone) {
             return back()->with('error', 'Nomor telepon tujuan tidak ditemukan pada data pasien.');
         }
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
-        $isSuccess = $result['success'] ?? false;
-        $keterangan = is_array($result['response'] ?? null) 
-            ? json_encode($result['response']) 
-            : ($result['response'] ?? 'Pengiriman ulang berhasil');
+        $isSuccess = (bool) ($result['success'] ?? false);
+        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Pengiriman ulang berhasil');
 
         $log->update([
             'waktu_kirim' => now(),

@@ -93,15 +93,18 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
 
     // 6. Otomasi Reminder WhatsApp Pasien
     Route::prefix('reminders')->name('reminders.')->group(function () {
-        Route::get('/schedules', [ReminderController::class, 'schedules'])->name('schedules');
-        Route::post('/schedules', [ReminderController::class, 'storeSchedule'])->name('storeSchedule');
         Route::get('/patients', [ReminderController::class, 'patients'])->name('patients');
         Route::post('/patients', [ReminderController::class, 'storePatient'])->name('storePatient');
+        Route::get('/schedules', [ReminderController::class, 'schedules'])->name('schedules');
+        Route::post('/schedules', [ReminderController::class, 'storeSchedule'])->name('storeSchedule');
         Route::get('/logs', [ReminderController::class, 'logs'])->name('logs');
         Route::post('/send-test', [ReminderController::class, 'sendTest'])->name('sendTest');
         Route::post('/retry/{id}', [ReminderController::class, 'retry'])->name('retry');
         Route::get('/export/excel', [ReminderController::class, 'exportExcel'])->name('export.excel');
         Route::get('/export/pdf', [ReminderController::class, 'exportPdf'])->name('export.pdf');
+        Route::put('/{reminder}', [ReminderController::class, 'update'])->name('update');
+        Route::patch('/{reminder}/toggle', [ReminderController::class, 'toggleStatus'])->name('toggle');
+        Route::delete('/{reminder}', [ReminderController::class, 'destroy'])->name('destroy');
     });
 
     // 7. Kelola Akun Admin (Khusus Superadmin)

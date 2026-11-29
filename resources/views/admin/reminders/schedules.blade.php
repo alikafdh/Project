@@ -1,11 +1,56 @@
+@php
+    $patientsPayload = $allPatients->map(fn ($p) => [
+        'id'               => $p->id,
+        'nama_pasien'      => $p->nama_pasien,
+        'nomor_wa'         => $p->nomor_wa,
+        'tipe_interval'    => $p->tipe_interval,
+        'hari_ke'          => $p->hari_ke,
+        'tanggal_spesifik' => $p->tanggal_spesifik?->format('Y-m-d'),
+        'jam_kirim'        => $p->jam_kirim ? substr($p->jam_kirim, 0, 5) : '08:00',
+        'jadwal'           => $p->jadwal ?? '',
+        'template_pesan'   => $p->template_pesan ?? '',
+        'status'           => $p->status,
+    ])->values();
+@endphp
+
 <x-admin-layout title="Jadwal & Template Reminder">
     <div class="space-y-6" x-data="{
+        patients: {{ \Illuminate\Support\Js::from($patientsPayload) }},
+        selectedPatientId: '',
+        selectedNamaPasien: 'Ibu/Bpk Pasien',
+        tipeInterval: 'bulanan',
+        hariKe: 24,
+        tanggalSpesifik: '',
+        jamKirim: '08:00',
+        jadwalLabel: '',
+        statusAktif: 'aktif',
         templatePesan: 'Halo Ibu/Bpk {nama_pasien}, mengingatkan kembali jadwal kontrol / posyandu Anda di {nama_puskesmas} pada {tanggal}. Mohon hadir tepat waktu. Terima kasih.',
+        loadSelectedPatient() {
+            const found = this.patients.find(p => String(p.id) === String(this.selectedPatientId));
+            if (!found) {
+                this.selectedNamaPasien = 'Ibu/Bpk Pasien';
+                return;
+            }
+            this.selectedNamaPasien = found.nama_pasien;
+            this.tipeInterval = found.tipe_interval || 'bulanan';
+            this.hariKe = found.hari_ke || '';
+            this.tanggalSpesifik = found.tanggal_spesifik || '';
+            this.jamKirim = found.jam_kirim || '08:00';
+            this.jadwalLabel = found.jadwal || '';
+            this.statusAktif = found.status || 'aktif';
+            this.templatePesan = found.template_pesan || this.templatePesan;
+        },
+        get previewMessage() {
+            return (this.templatePesan || '')
+                .replaceAll('{nama_pasien}', this.selectedNamaPasien || 'Nama Pasien')
+                .replaceAll('{tanggal}', '{{ now()->translatedFormat('d F Y') }}')
+                .replaceAll('{nama_puskesmas}', 'UPTD Puskesmas Cilimus');
+        },
         insertToken(token) {
             const textarea = document.getElementById('template_pesan_input');
             if (textarea) {
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
+                const start = textarea.selectionStart ?? textarea.value.length;
+                const end = textarea.selectionEnd ?? textarea.value.length;
                 const text = textarea.value;
                 textarea.value = text.substring(0, start) + token + text.substring(end);
                 this.templatePesan = textarea.value;
@@ -14,26 +59,16 @@
             } else {
                 this.templatePesan += ' ' + token;
             }
-        },
-        testModalOpen: false,
-        testReminderId: '',
-        testPhone: '',
-        testPesan: '',
-        openTestModal(reminder) {
-            this.testReminderId = reminder.id;
-            this.testPhone = reminder.nomor_wa;
-            this.testPesan = reminder.template_pesan;
-            this.testModalOpen = true;
         }
     }">
         <!-- Sub-Tabs Horizontal Navigation Bar -->
         <div class="flex items-center justify-between flex-wrap gap-4">
             <x-admin.reminder-nav active="schedules" />
 
-            <a href="#form-buat-jadwal" 
-               class="h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:opacity-95" 
+            <a href="#form-buat-jadwal"
+               class="h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:opacity-95"
                style="background-color: #2E7D32;">
-                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span class="material-symbols-outlined text-[18px]">tune</span>
                 <span>+ Buat Jadwal Baru</span>
             </a>
         </div>
@@ -49,8 +84,32 @@
             </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Jadwal &amp; Template Reminder WhatsApp</h1>
             <p class="text-sm text-slate-500 max-w-3xl leading-relaxed">
-                Kelola konfigurasi pengiriman pesan pengingat kesehatan berkala untuk skrining posyandu, kepatuhan minum obat TB-DOTS, kontrol Prolanis, serta imunisasi balita berdasarkan klaster Integrasi Layanan Primer (ILP).
+                Atur konfigurasi jadwal pengiriman, sesuaikan template pesan pasien terdaftar, dan uji koneksi gateway WhatsApp Fonnte tanpa perlu menginput ulang data pasien.
             </p>
+        </div>
+
+        <!-- Status Koneksi Gateway Fonnte -->
+        <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ $isFonnteConfigured ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50 border-amber-200' }}">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 {{ $isFonnteConfigured ? 'bg-[#2E7D32] text-white' : 'bg-amber-500 text-white' }}">
+                    <span class="material-symbols-outlined text-[20px]">{{ $isFonnteConfigured ? 'verified' : 'warning' }}</span>
+                </div>
+                <div>
+                    <div class="text-sm font-bold {{ $isFonnteConfigured ? 'text-emerald-950' : 'text-amber-950' }}">
+                        Gateway WhatsApp Fonnte: {{ $isFonnteConfigured ? 'Token Terkonfigurasi' : 'Token Belum Diatur (.env)' }}
+                    </div>
+                    <p class="text-xs {{ $isFonnteConfigured ? 'text-emerald-800' : 'text-amber-800' }} mt-0.5">
+                        @if($isFonnteConfigured)
+                            Endpoint aktif: <span class="font-mono">{{ $apiUrl }}</span> • Zona waktu scheduler: <span class="font-semibold">{{ config('app.timezone') }} (WIB)</span>.
+                        @else
+                            Tambahkan <code class="font-mono font-semibold bg-white/70 px-1 rounded">WHATSAPP_API_KEY=token-fonnte-anda</code> pada file <code class="font-mono">.env</code> agar pengiriman WhatsApp berjalan ke nomor pasien nyata.
+                        @endif
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('admin.reminders.patients') }}" class="text-xs font-semibold text-[#2E7D32] hover:underline whitespace-nowrap">
+                Kelola Daftar Pasien →
+            </a>
         </div>
 
         <!-- 4 Summary Metric Cards -->
@@ -60,7 +119,7 @@
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Jadwal Aktif</span>
                     <h3 class="text-2xl font-bold text-[#2E7D32] mt-1">{{ $totalSchedules }}</h3>
                     <p class="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Automasi aktif harian
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Automasi aktif
                     </p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-[#2E7D32]">
@@ -97,7 +156,7 @@
                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tingkat Keberhasilan</span>
                     <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ $successRate }}%</h3>
                     <p class="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-0.5">
-                        <span class="material-symbols-outlined text-[14px]">verified</span> Gateway stabil
+                        <span class="material-symbols-outlined text-[14px]">verified</span> Dari total log
                     </p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
@@ -106,162 +165,155 @@
             </div>
         </div>
 
-        <!-- Section Tabel Jadwal Blast Pengingat -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base font-bold text-slate-800">Daftar Jadwal Pengiriman Aktif</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Automasi pesan WhatsApp terjadwal via Cron Scheduler UPTD Puskesmas Cilimus.</p>
+        <!-- Ringkasan Antrean Terdekat & Uji Gateway Fonnte -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kiri: Ringkasan Jadwal Terdekat & Sebaran Klaster -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Jadwal Terdekat &amp; Sebaran Klaster</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Ringkasan antrean pengiriman aktif berikutnya (kelola data pasien di tab Pasien Terdaftar).</p>
+                    </div>
+                    <a href="{{ route('admin.reminders.patients') }}" class="text-xs font-semibold text-[#2E7D32] hover:underline whitespace-nowrap">
+                        Lihat Semua ({{ $totalPatients }})
+                    </a>
                 </div>
 
-                <!-- Filter search -->
-                <form method="GET" action="{{ route('admin.reminders.schedules') }}" class="flex items-center gap-2">
-                    <div class="relative w-48 sm:w-60">
-                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama reminder / jadwal..." class="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                <!-- Badges Sebaran Klaster -->
+                <div class="flex flex-wrap gap-2">
+                    @foreach($klasters as $klaster)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                            <span class="font-medium">{{ $klaster->nama }}</span>
+                            <span class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#2E7D32] font-bold text-[11px]">{{ $klaster->reminders_count }}</span>
+                        </span>
+                    @endforeach
+                </div>
+
+                <div class="divide-y divide-slate-100">
+                    @forelse($upcomingReminders as $item)
+                        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-slate-800 truncate">{{ $item->nama_pasien }}</div>
+                                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                                    <span class="font-semibold text-[#2E7D32]">{{ $item->jadwal ?? ucfirst($item->tipe_interval) }}</span>
+                                    <span>•</span>
+                                    <span class="font-mono">{{ $item->jam_kirim ? substr($item->jam_kirim, 0, 5) : '08:00' }} WIB</span>
+                                    @if($item->next_run_at)
+                                        <span>•</span>
+                                        <span class="text-slate-400">Berikutnya: {{ $item->next_run_at->format('d M Y H:i') }}</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <button type="button"
+                                    @click="selectedPatientId = '{{ $item->id }}'; loadSelectedPatient(); document.getElementById('form-buat-jadwal').scrollIntoView({ behavior: 'smooth' })"
+                                    class="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors whitespace-nowrap">
+                                Atur Jadwal
+                            </button>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-xs text-slate-400">
+                            Belum ada jadwal reminder aktif. Daftarkan pasien melalui tab <strong>Pasien Terdaftar</strong>.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Kanan: Uji Koneksi & Kirim Cepat Fonnte -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">send</span>
                     </div>
-                    <button type="submit" class="h-10 px-3 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition-colors">
-                        Filter
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Uji Koneksi Fonnte Gateway</h2>
+                        <p class="text-xs text-slate-400">Kirim pesan percobaan langsung ke nomor WhatsApp.</p>
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.reminders.sendTest') }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <div>
+                        <label for="quick_test_reminder" class="text-xs font-bold text-slate-700 block mb-1">
+                            Ambil Template dari Pasien (Opsional)
+                        </label>
+                        <select name="reminder_id" id="quick_test_reminder" class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                            <option value="">-- Kirim Pesan Uji Bebas --</option>
+                            @foreach($allPatients as $patientOption)
+                                <option value="{{ $patientOption->id }}">{{ $patientOption->nama_pasien }} ({{ $patientOption->nomor_wa }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="quick_test_phone" class="text-xs font-bold text-slate-700 block mb-1">
+                            Nomor WhatsApp Tujuan <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="target_phone" id="quick_test_phone" required placeholder="08xxxxxxxxxx atau +628..." class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs font-mono focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                    </div>
+
+                    <div>
+                        <label for="quick_test_message" class="text-xs font-bold text-slate-700 block mb-1">
+                            Isi Pesan Uji (Opsional bila pilih pasien)
+                        </label>
+                        <textarea name="message" id="quick_test_message" rows="3" placeholder="Halo, ini uji coba pengiriman WhatsApp Fonnte dari UPTD Puskesmas Cilimus." class="w-full p-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full h-10 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 flex items-center justify-center gap-1.5" style="background-color: #2E7D32;">
+                        <span class="material-symbols-outlined text-[17px]">send</span>
+                        <span>Kirim Pesan Uji Fonnte</span>
                     </button>
-                    @if(request()->filled('search'))
-                        <a href="{{ route('admin.reminders.schedules') }}" class="text-xs text-slate-400 hover:text-slate-600 underline">Reset</a>
-                    @endif
                 </form>
             </div>
-
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-semibold">
-                            <th class="py-4 px-4 w-12 text-center">#</th>
-                            <th class="py-4 px-4">Nama Pengingat &amp; Pasien</th>
-                            <th class="py-4 px-3">Target Klaster</th>
-                            <th class="py-4 px-3">Frekuensi / Jadwal</th>
-                            <th class="py-4 px-3">Jam Kirim</th>
-                            <th class="py-4 px-4 min-w-[280px]">Preview Template WhatsApp</th>
-                            <th class="py-4 px-3 text-center">Status</th>
-                            <th class="py-4 px-4 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
-                        @forelse($reminders as $index => $item)
-                            <tr class="hover:bg-slate-50/70 transition-colors group">
-                                <td class="py-4 px-4 text-center text-xs font-mono text-slate-400">
-                                    {{ $reminders->firstItem() + $index }}
-                                </td>
-
-                                <td class="py-4 px-4 font-bold text-slate-800 whitespace-nowrap">
-                                    <div class="text-slate-800">{{ $item->nama_pasien }}</div>
-                                    <div class="text-[11px] font-mono text-slate-400 font-normal">{{ $item->nomor_wa }}</div>
-                                </td>
-
-                                <td class="py-4 px-3 whitespace-nowrap">
-                                    @if($item->klaster)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                                            {{ $item->klaster->nama }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-400">
-                                            Umum
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td class="py-4 px-3 whitespace-nowrap text-xs text-slate-700">
-                                    <div class="font-semibold text-[#2E7D32]">{{ $item->jadwal ?? 'Bulanan' }}</div>
-                                    <div class="text-[11px] text-slate-400 uppercase tracking-wider">{{ $item->tipe_interval }}</div>
-                                </td>
-
-                                <td class="py-4 px-3 whitespace-nowrap text-xs font-mono text-slate-600">
-                                    {{ $item->jam_kirim ? substr($item->jam_kirim, 0, 5) : '08:00' }} WIB
-                                </td>
-
-                                <td class="py-4 px-4 text-xs text-slate-600 max-w-xs">
-                                    <div class="p-2 rounded-xl bg-slate-50 border border-slate-100 line-clamp-2 font-sans">
-                                        {{ $item->template_pesan }}
-                                    </div>
-                                </td>
-
-                                <td class="py-4 px-3 text-center whitespace-nowrap">
-                                    @if($item->status === 'aktif')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                            Nonaktif
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <td class="py-4 px-4 text-right whitespace-nowrap">
-                                    <button type="button" 
-                                            @click="openTestModal({ id: {{ $item->id }}, nama_pasien: '{{ addslashes($item->nama_pasien) }}', nomor_wa: '{{ $item->nomor_wa }}', template_pesan: '{{ addslashes($item->template_pesan) }}' })"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors"
-                                            title="Uji coba kirim pesan WA">
-                                        <span class="material-symbols-outlined text-[15px]">send</span>
-                                        <span>Uji Kirim</span>
-                                    </button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="py-10 px-6 text-center text-slate-400">
-                                    Belum ada data jadwal reminder terdaftar.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if($reminders->hasPages())
-                <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                    {{ $reminders->links() }}
-                </div>
-            @endif
         </div>
 
-        <!-- FORM KONFIGURASI PESAN DENGAN CHIP TOKEN KLIK-UNTUK-SISIP (id="form-buat-jadwal") -->
+        <!-- FORM KONFIGURASI JADWAL & TEMPLATE UNTUK PASIEN TERDAFTAR -->
         <div id="form-buat-jadwal" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[20px]">add_task</span>
-                </div>
-                <div>
-                    <h2 class="text-base font-bold text-slate-800">Formulir Konfigurasi Pesan &amp; Buat Jadwal Baru</h2>
-                    <p class="text-xs text-slate-400">Gunakan chip token untuk menyisipkan variabel otomatis ke template pesan.</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">tune</span>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Konfigurasi Jadwal &amp; Template Pesan Pasien</h2>
+                        <p class="text-xs text-slate-400">Pilih pasien yang sudah terdaftar untuk mengatur atau memperbarui jadwal dan template pesannya.</p>
+                    </div>
                 </div>
             </div>
 
             <form action="{{ route('admin.reminders.storeSchedule') }}" method="POST" class="space-y-5">
                 @csrf
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="sched_nama_pasien" class="text-xs font-bold text-slate-700 block mb-1">
-                            Nama Pasien / Sasaran <span class="text-rose-500">*</span>
+                        <label for="sched_reminder_id" class="text-xs font-bold text-slate-700 block mb-1">
+                            Pilih Pasien Terdaftar <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="nama_pasien" id="sched_nama_pasien" required placeholder="Contoh: Balita Posyandu Melati 1" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                    </div>
-
-                    <div>
-                        <label for="sched_nomor_wa" class="text-xs font-bold text-slate-700 block mb-1">
-                            Nomor WhatsApp Tujuan (E.164) <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="text" name="nomor_wa" id="sched_nomor_wa" required placeholder="08xxxxxxxxxx atau +628..." class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs font-mono focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                    </div>
-
-                    <div>
-                        <label for="sched_klaster_id" class="text-xs font-bold text-slate-700 block mb-1">
-                            Klaster ILP Terkait <span class="text-rose-500">*</span>
-                        </label>
-                        <select name="klaster_id" id="sched_klaster_id" required class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                            <option value="">-- Pilih Klaster --</option>
-                            @foreach($klasters as $klaster)
-                                <option value="{{ $klaster->id }}">{{ $klaster->nama }}</option>
+                        <select name="reminder_id"
+                                id="sched_reminder_id"
+                                x-model="selectedPatientId"
+                                @change="loadSelectedPatient()"
+                                required
+                                class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                            <option value="">-- Pilih Pasien dari Daftar --</option>
+                            @foreach($allPatients as $patientOption)
+                                <option value="{{ $patientOption->id }}">
+                                    {{ $patientOption->nama_pasien }} ({{ $patientOption->nomor_wa }}) — {{ $patientOption->klaster->nama ?? 'Umum' }}
+                                </option>
                             @endforeach
+                        </select>
+                        @if($allPatients->isEmpty())
+                            <p class="text-[11px] text-amber-600 mt-1">
+                                Belum ada pasien terdaftar. Silakan daftarkan pasien terlebih dahulu di tab <a href="{{ route('admin.reminders.patients') }}" class="underline font-semibold">Pasien Terdaftar</a>.
+                            </p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <label for="sched_status" class="text-xs font-bold text-slate-700 block mb-1">Status Keaktifan</label>
+                        <select name="status" id="sched_status" x-model="statusAktif" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                            <option value="aktif">Aktif (Kirim otomatis)</option>
+                            <option value="nonaktif">Nonaktif (Jeda sementara)</option>
                         </select>
                     </div>
                 </div>
@@ -269,134 +321,83 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                         <label for="sched_tipe_interval" class="text-xs font-bold text-slate-700 block mb-1">Tipe Frekuensi</label>
-                        <select name="tipe_interval" id="sched_tipe_interval" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <select name="tipe_interval" id="sched_tipe_interval" x-model="tipeInterval" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                             <option value="bulanan">Bulanan (Berulang)</option>
                             <option value="sekali">Sekali Jalan</option>
                         </select>
                     </div>
 
-                    <div>
+                    <div x-show="tipeInterval === 'bulanan'">
                         <label for="sched_hari_ke" class="text-xs font-bold text-slate-700 block mb-1">Tanggal Kirim Bulanan</label>
-                        <input type="number" name="hari_ke" id="sched_hari_ke" min="1" max="31" placeholder="Contoh: 24" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <input type="number" name="hari_ke" id="sched_hari_ke" x-model="hariKe" min="1" max="31" placeholder="Contoh: 24" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                    </div>
+
+                    <div x-show="tipeInterval === 'sekali'" x-cloak>
+                        <label for="sched_tanggal_spesifik" class="text-xs font-bold text-slate-700 block mb-1">Tanggal Spesifik</label>
+                        <input type="date" name="tanggal_spesifik" id="sched_tanggal_spesifik" x-model="tanggalSpesifik" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                     </div>
 
                     <div>
-                        <label for="sched_tanggal_spesifik" class="text-xs font-bold text-slate-700 block mb-1">Tanggal Spesifik (Jika Sekali)</label>
-                        <input type="date" name="tanggal_spesifik" id="sched_tanggal_spesifik" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <label for="sched_jam_kirim" class="text-xs font-bold text-slate-700 block mb-1">Jam Blast Otomatis (WIB) <span class="text-rose-500">*</span></label>
+                        <input type="time" name="jam_kirim" id="sched_jam_kirim" x-model="jamKirim" required class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                     </div>
 
-                    <div>
-                        <label for="sched_jam_kirim" class="text-xs font-bold text-slate-700 block mb-1">Jam Blast Otomatis <span class="text-rose-500">*</span></label>
-                        <input type="time" name="jam_kirim" id="sched_jam_kirim" value="08:00" required class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                    </div>
-                </div>
-
-                <!-- Template Pesan dengan Chip Token -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between flex-wrap gap-2">
-                        <label for="template_pesan_input" class="text-xs font-bold text-slate-700">
-                            Konfigurasi Template Pesan Pengingat <span class="text-rose-500">*</span>
-                        </label>
-                        
-                        <!-- CHIP TOKEN KLIK-UNTUK-SISIP -->
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-[11px] font-semibold text-slate-400">Sisipkan token:</span>
-                            <button type="button" 
-                                    @click="insertToken('{nama_pasien}')" 
-                                    class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs">
-                                + {nama_pasien}
-                            </button>
-                            <button type="button" 
-                                    @click="insertToken('{tanggal}')" 
-                                    class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs">
-                                + {tanggal}
-                            </button>
-                            <button type="button" 
-                                    @click="insertToken('{nama_puskesmas}')" 
-                                    class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs">
-                                + {nama_puskesmas}
-                            </button>
-                        </div>
-                    </div>
-
-                    <textarea name="template_pesan" 
-                              id="template_pesan_input" 
-                              x-model="templatePesan" 
-                              rows="4" 
-                              required 
-                              class="w-full p-3.5 rounded-xl border-slate-200 text-xs text-slate-800 leading-relaxed focus:border-[#2E7D32] focus:ring-[#2E7D32] shadow-inner"></textarea>
-
-                    <div class="flex items-center justify-between text-[11px] text-slate-400">
-                        <span>Pesan WhatsApp akan otomatis menggantikan token {variabel} sesuai data pasien sasaran saat transmisi.</span>
-                        <span class="text-emerald-700 font-medium">Pratinjau Variabel Aktif</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="sched_jadwal" class="text-xs font-bold text-slate-700 block mb-1">Label Jadwal (Opsional)</label>
-                        <input type="text" name="jadwal" id="sched_jadwal" placeholder="Contoh: Setiap Tgl 24 Posyandu Melati" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <input type="text" name="jadwal" id="sched_jadwal" x-model="jadwalLabel" placeholder="Contoh: Setiap Tgl 24 Posyandu" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                    </div>
+                </div>
+
+                <!-- Template Pesan dengan Chip Token & Live Preview -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div class="lg:col-span-7 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label for="template_pesan_input" class="text-xs font-bold text-slate-700">
+                                Konfigurasi Template Pesan Pengingat <span class="text-rose-500">*</span>
+                            </label>
+
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-semibold text-slate-400">Sisipkan token:</span>
+                                <button type="button"
+                                        @click="insertToken('{nama_pasien}')"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                                    + {nama_pasien}
+                                </button>
+                                <button type="button"
+                                        @click="insertToken('{tanggal}')"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                                    + {tanggal}
+                                </button>
+                                <button type="button"
+                                        @click="insertToken('{nama_puskesmas}')"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 text-[#2E7D32] border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                                    + {nama_puskesmas}
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea name="template_pesan"
+                                  id="template_pesan_input"
+                                  x-model="templatePesan"
+                                  rows="5"
+                                  required
+                                  class="w-full p-3.5 rounded-xl border-slate-200 text-xs text-slate-800 leading-relaxed focus:border-[#2E7D32] focus:ring-[#2E7D32] shadow-inner"></textarea>
                     </div>
 
-                    <div>
-                        <label for="sched_status" class="text-xs font-bold text-slate-700 block mb-1">Status Keaktifan</label>
-                        <select name="status" id="sched_status" class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                            <option value="aktif">Aktif (Kirim otomatis)</option>
-                            <option value="nonaktif">Nonaktif (Simpan draf)</option>
-                        </select>
+                    <div class="lg:col-span-5 space-y-2">
+                        <span class="text-xs font-bold text-slate-700 block">Pratinjau Pesan WhatsApp</span>
+                        <div class="p-4 rounded-2xl bg-[#E8F5E9] border border-emerald-200 text-xs text-slate-800 leading-relaxed min-h-[124px] whitespace-pre-line" x-text="previewMessage"></div>
+                        <p class="text-[11px] text-slate-400">Token variabel otomatis diganti saat pesan dikirim oleh Fonnte Gateway.</p>
                     </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                    <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                        Reset
-                    </button>
                     <button type="submit" class="px-6 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-95 transition-all flex items-center gap-2" style="background-color: #2E7D32;">
                         <span class="material-symbols-outlined text-[18px]">save</span>
                         <span>Simpan Jadwal &amp; Template</span>
                     </button>
                 </div>
             </form>
-        </div>
-
-        <!-- MODAL UJI COBA KIRIM WA -->
-        <div x-show="testModalOpen" 
-             x-cloak 
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-            <div @click.away="testModalOpen = false" class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl border border-slate-100">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[#2E7D32] text-[20px]">send</span>
-                        <span>Uji Coba Kirim Pesan WA</span>
-                    </h3>
-                    <button type="button" @click="testModalOpen = false" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
-                        <span class="material-symbols-outlined text-[20px]">close</span>
-                    </button>
-                </div>
-
-                <form action="{{ route('admin.reminders.sendTest') }}" method="POST" class="mt-4 space-y-4">
-                    @csrf
-                    <input type="hidden" name="reminder_id" :value="testReminderId">
-
-                    <div>
-                        <label for="test_phone_sched" class="text-xs font-bold text-slate-700 block mb-1">
-                            Nomor WhatsApp Tujuan:
-                        </label>
-                        <input type="text" name="target_phone" id="test_phone_sched" x-model="testPhone" required class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs font-mono focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                        <span class="text-[11px] text-slate-400 mt-1 block">Nomor tujuan untuk pengujian gateway WhatsApp.</span>
-                    </div>
-
-                    <div class="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                        <button type="button" @click="testModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-95 flex items-center gap-1.5" style="background-color: #2E7D32;">
-                            <span class="material-symbols-outlined text-[16px]">send</span>
-                            <span>Kirim Sekarang</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
         </div>
     </div>
 </x-admin-layout>

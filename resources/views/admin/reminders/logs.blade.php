@@ -82,12 +82,12 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
             <form method="GET" action="{{ route('admin.reminders.logs') }}" class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-3 flex-1">
-                    <!-- Dropdown Nama Reminder -->
+                    <!-- Dropdown Pasien / Reminder -->
                     <div class="min-w-[220px] flex-1">
-                        <select name="nama_reminder" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:bg-white focus:border-[#2E7D32] focus:ring-[#2E7D32] cursor-pointer">
+                        <select name="reminder_id" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:bg-white focus:border-[#2E7D32] focus:ring-[#2E7D32] cursor-pointer">
                             <option value="">Semua Sasaran Pasien / Reminder</option>
                             @foreach($allReminders as $reminderOption)
-                                <option value="{{ $reminderOption->nama_pasien }}" {{ request('nama_reminder') == $reminderOption->nama_pasien ? 'selected' : '' }}>
+                                <option value="{{ $reminderOption->id }}" {{ (string) request('reminder_id') === (string) $reminderOption->id ? 'selected' : '' }}>
                                     {{ $reminderOption->nama_pasien }} ({{ $reminderOption->jadwal ?? 'Bulanan' }})
                                 </option>
                             @endforeach
@@ -119,7 +119,7 @@
                         <span>Filter</span>
                     </button>
 
-                    @if(request()->anyFilled(['nama_reminder', 'tanggal', 'status']))
+                    @if(request()->anyFilled(['reminder_id', 'nama_reminder', 'tanggal', 'status']))
                         <a href="{{ route('admin.reminders.logs') }}" class="h-11 px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center transition-colors">
                             Reset
                         </a>
