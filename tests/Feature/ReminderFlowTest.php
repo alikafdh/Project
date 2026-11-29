@@ -239,4 +239,126 @@ class ReminderFlowTest extends TestCase
         $response->assertSee('Konfigurasi Jadwal &amp; Template Pesan Pasien', false);
         $response->assertDontSee('Daftar Jadwal Pengiriman Aktif');
     }
+
+    public function test_reminder_send_daily_ignores_manual_test_logs_on_same_day(): void
+    {
+        config([
+            'services.whatsapp.api_key' => 'fonnte-live-test-key',
+            'services.whatsapp.api_url' => 'https://api.fonnte.com/send',
+        ]);
+
+        Http::fake([
+            'api.fonnte.com/*' => Http::response([
+                'status' => true,
+                'detail' => 'success! message in queue',
+            ], 200),
+        ]);
+
+        Carbon::setTestNow(Carbon::create(2026, 11, 29, 23, 48, 0, 'Asia/Jakarta'));
+
+        $sekaliReminder = Reminder::create([
+            'nama_pasien'      => 'Fadil',
+            'nomor_wa'         => '+6285156472095',
+            'klaster_id'       => $this->klaster->id,
+            'tipe_interval'    => 'sekali',
+            'tanggal_spesifik' => '2026-11-29',
+            'jam_kirim'        => '23:51:00',
+            'next_run_at'      => '2026-11-29 23:51:00',
+            'template_pesan'   => 'Halo {nama_pasien}',
+            'status'           => 'aktif',
+        ]);
+
+        $bulananAlreadySent = Reminder::create([
+            'nama_pasien'    => 'Sudah Terkirim Hari Ini',
+            'nomor_wa'       => '+6281299998888',
+            'klaster_id'     => $this->klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 29,
+            'jam_kirim'      => '08:00:00',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'aktif',
+        ]);
+
+        ReminderLog::create([
+            'reminder_id'    => $bulananAlreadySent->id,
+            'waktu_kirim'    => now(),
+            'pesan_terkirim' => 'Halo Sudah Terkirim Hari Ini',
+            'status'         => 'berhasil',
+            'keterangan'     => null,
+        ]);
+
+        $this->actingAs($this->admin)->post(route('admin.reminders.sendTest'), [
+            'reminder_id' => $sekaliReminder->id,
+        ])->assertRedirect();
+
+        $this->assertEquals(1, ReminderLog::where('reminder_id', $sekaliReminder->id)->count());
+
+        Carbon::setTestNow(Carbon::create(2026, 11, 29, 23, 51, 5, 'Asia/Jakarta'));
+
+        $this->artisan('reminder:send-daily --respect-time')->assertSuccessful();
+
+        $this->assertEquals(2, ReminderLog::where('reminder_id', $sekaliReminder->id)->count());
+        $this->assertEquals(1, ReminderLog::where('reminder_id', $bulananAlreadySent->id)->count());
+
+        $sekaliReminder->refresh();
+        $this->assertEquals('nonaktif', $sekaliReminder->status);
+        $this->assertNull($sekaliReminder->next_run_at);
+    }
+
+    public function test_logs_page_pending_counter_includes_active_schedules_waiting_for_cron(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 11, 30, 0, 5, 0, 'Asia/Jakarta'));
+
+        $activeSchedule = Reminder::create([
+            'nama_pasien'      => 'Pasien Antrean',
+            'nomor_wa'         => '+6281234567899',
+            'klaster_id'       => $this->klaster->id,
+            'tipe_interval'    => 'sekali',
+            'tanggal_spesifik' => '2026-11-30',
+            'jam_kirim'        => '00:10:00',
+            'next_run_at'      => '2026-11-30 00:10:00',
+            'template_pesan'   => 'Halo {nama_pasien}',
+            'status'           => 'aktif',
+        ]);
+
+        Reminder::create([
+            'nama_pasien'    => 'Pasien Nonaktif',
+            'nomor_wa'       => '+6281234567800',
+            'klaster_id'     => $this->klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 10,
+            'jam_kirim'      => '08:00:00',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'nonaktif',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reminders.logs'))
+            ->assertOk()
+            ->assertViewHas('totalPending', 1);
+
+        $pendingLog = ReminderLog::create([
+            'reminder_id'    => $activeSchedule->id,
+            'waktu_kirim'    => now(),
+            'pesan_terkirim' => 'Menunggu',
+            'status'         => 'pending',
+            'keterangan'     => null,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reminders.logs'))
+            ->assertOk()
+            ->assertViewHas('totalPending', 1);
+
+        $pendingLog->delete();
+
+        Carbon::setTestNow(Carbon::create(2026, 11, 30, 0, 10, 5, 'Asia/Jakarta'));
+        $this->artisan('reminder:send-daily --respect-time')->assertSuccessful();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reminders.logs'))
+            ->assertOk()
+            ->assertViewHas('totalPending', 0)
+            ->assertViewHas('totalSent', 1);
+    }
 }

@@ -389,7 +389,7 @@ class ReminderController extends Controller
                 'waktu_kirim'    => now(),
                 'pesan_terkirim' => $pesan,
                 'status'         => $isSuccess ? 'berhasil' : 'gagal',
-                'keterangan'     => 'Uji Transmisi Manual: ' . $keterangan,
+                'keterangan'     => ReminderLog::MANUAL_TEST_PREFIX . ' ' . $keterangan,
             ]);
         }
 
@@ -429,7 +429,13 @@ class ReminderController extends Controller
 
         $totalSent = ReminderLog::where('status', 'berhasil')->count();
         $totalFailed = ReminderLog::where('status', 'gagal')->count();
-        $totalPending = ReminderLog::where('status', 'pending')->count();
+        $pendingLogCount = ReminderLog::where('status', 'pending')->count();
+        $queuedScheduleCount = Reminder::where('status', 'aktif')
+            ->whereDoesntHave('logs', function ($q) {
+                $q->where('status', 'pending');
+            })
+            ->count();
+        $totalPending = $pendingLogCount + $queuedScheduleCount;
 
         $allReminders = Reminder::select('id', 'nama_pasien', 'jadwal')->orderBy('nama_pasien')->get();
 

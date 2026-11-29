@@ -10,6 +10,8 @@ class ReminderLog extends Model
 {
     use HasFactory;
 
+    public const MANUAL_TEST_PREFIX = 'Uji Transmisi Manual:';
+
     protected $fillable = [
         'reminder_id',
         'waktu_kirim',

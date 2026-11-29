@@ -55,7 +55,11 @@ class SendWhatsAppReminders extends Command
             })
             ->whereDoesntHave('logs', function ($q) use ($todayDate) {
                 $q->where('status', 'berhasil')
-                    ->whereDate('waktu_kirim', $todayDate);
+                    ->whereDate('waktu_kirim', $todayDate)
+                    ->where(function ($logQuery) {
+                        $logQuery->whereNull('keterangan')
+                            ->orWhere('keterangan', 'not like', ReminderLog::MANUAL_TEST_PREFIX . '%');
+                    });
             });
 
         if ($respectTime) {
