@@ -1,12 +1,24 @@
+@php
+    $sotkPath = $profil->strukt_organisasi ?? null;
+    $sotkExists = ! empty($sotkPath) && file_exists(public_path('storage/' . $sotkPath));
+@endphp
+
 <x-admin-layout title="Kelola Pegawai &amp; SOTK">
     <div class="space-y-6 min-w-0 w-full" x-data="{
         deleteModalOpen: false,
         deleteUrl: '',
         deleteName: '',
+        baganPreview: '{{ $sotkExists ? asset('storage/' . $sotkPath) : '' }}',
         openDeleteModal(url, name) {
             this.deleteUrl = url;
             this.deleteName = name;
             this.deleteModalOpen = true;
+        },
+        handleBaganUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                this.baganPreview = URL.createObjectURL(file);
+            }
         }
     }">
         <!-- Header & Breadcrumb -->
@@ -79,6 +91,83 @@
                     <span class="material-symbols-outlined text-[24px]">visibility_off</span>
                 </div>
             </div>
+        </div>
+
+        <!-- Card Upload Bagan Struktur Organisasi (SOTK) -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">account_tree</span>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Bagan Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
+                        <p class="text-xs text-slate-500">Unggah gambar bagan SOTK resmi yang ditampilkan pada halaman Struktur Organisasi publik. Jika kosong, sistem menampilkan diagram hierarki otomatis.</p>
+                    </div>
+                </div>
+                @if($sotkExists)
+                    <form action="{{ route('admin.pegawai.bagan.destroy') }}" method="POST" onsubmit="return confirm('Hapus gambar bagan SOTK ini?');" class="flex-shrink-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="h-9 px-3 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                            <span>Hapus Bagan</span>
+                        </button>
+                    </form>
+                @endif
+            </div>
+
+            @error('strukt_organisasi')
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                    {{ $message }}
+                </div>
+            @enderror
+
+            <form action="{{ route('admin.pegawai.bagan.update') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                @csrf
+                @method('PUT')
+
+                <div class="lg:col-span-5">
+                    <div class="h-32 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden p-2">
+                        <template x-if="baganPreview">
+                            <img :src="baganPreview" alt="Preview Bagan SOTK" class="max-h-28 w-auto object-contain rounded-lg">
+                        </template>
+                        <template x-if="!baganPreview">
+                            <div class="text-center text-slate-400 text-xs flex flex-col items-center gap-1">
+                                <span class="material-symbols-outlined text-[28px] text-slate-300">image</span>
+                                <span>Belum ada file gambar bagan SOTK</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-3">
+                    <div>
+                        <label for="strukt_organisasi" class="block text-xs font-bold text-slate-700 mb-1">
+                            Pilih Gambar Bagan SOTK (PNG/JPG/WEBP, Maks 4MB)
+                        </label>
+                        @if($sotkPath)
+                            <p class="text-[11px] font-mono text-slate-400 mb-1.5 truncate">Path tersimpan: {{ $sotkPath }}</p>
+                        @endif
+                        <input type="file"
+                               name="strukt_organisasi"
+                               id="strukt_organisasi"
+                               accept="image/*"
+                               required
+                               @change="handleBaganUpload($event)"
+                               class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-[#2E7D32] hover:file:bg-emerald-200">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit"
+                                class="h-10 px-5 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 inline-flex items-center gap-1.5"
+                                style="background-color: #2E7D32;">
+                            <span class="material-symbols-outlined text-[17px]">upload</span>
+                            <span>Simpan Bagan SOTK</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
 
         <!-- Filter & Search Toolbar -->

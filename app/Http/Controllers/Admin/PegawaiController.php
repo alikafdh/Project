@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\KlasterILP;
 use App\Models\Pegawai;
+use App\Models\ProfilPuskesmas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +46,7 @@ class PegawaiController extends Controller
 
         $pegawais = $query->paginate(10)->withQueryString();
         $klasters = KlasterILP::orderBy('id')->get();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
         $totalPegawai = Pegawai::count();
         $aktifCount = Pegawai::where('status', 'aktif')->count();
@@ -54,6 +56,7 @@ class PegawaiController extends Controller
         return view('admin.pegawai.index', compact(
             'pegawais',
             'klasters',
+            'profil',
             'totalPegawai',
             'aktifCount',
             'nonaktifCount',
@@ -159,5 +162,51 @@ class PegawaiController extends Controller
         $pegawai->delete();
 
         return redirect()->route('admin.pegawai.index')->with('success', 'Data pegawai berhasil dihapus.');
+    }
+
+    /**
+     * Unggah atau perbarui gambar Bagan Struktur Organisasi (SOTK).
+     */
+    public function updateBagan(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'strukt_organisasi' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+        ]);
+
+        $profil = ProfilPuskesmas::first();
+
+        if (! $profil) {
+            $profil = new ProfilPuskesmas([
+                'visi' => 'UPTD Puskesmas Cilimus',
+                'misi' => [],
+            ]);
+        }
+
+        if ($profil->strukt_organisasi && Storage::disk('public')->exists($profil->strukt_organisasi)) {
+            Storage::disk('public')->delete($profil->strukt_organisasi);
+        }
+
+        $profil->strukt_organisasi = $request->file('strukt_organisasi')->store('uploads/profil', 'public');
+        $profil->save();
+
+        return redirect()->route('admin.pegawai.index')->with('success', 'Bagan Struktur Organisasi (SOTK) berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus gambar Bagan Struktur Organisasi (SOTK).
+     */
+    public function destroyBagan(): RedirectResponse
+    {
+        $profil = ProfilPuskesmas::first();
+
+        if ($profil) {
+            if ($profil->strukt_organisasi && Storage::disk('public')->exists($profil->strukt_organisasi)) {
+                Storage::disk('public')->delete($profil->strukt_organisasi);
+            }
+            $profil->strukt_organisasi = null;
+            $profil->save();
+        }
+
+        return redirect()->route('admin.pegawai.index')->with('success', 'Bagan Struktur Organisasi (SOTK) berhasil dihapus.');
     }
 }

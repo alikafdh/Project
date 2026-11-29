@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
                 'no_telepon'        => '(0232) 8611118',
                 'alamat'            => 'Jl. Raya Cilimus No. 219, Kec. Cilimus, Kab. Kuningan, Jawa Barat 45556',
                 'email'             => 'puskesmascilimus@kuningankab.go.id',
-                'koordinat_peta'    => '-6.9829285,108.4989679',
+                'koordinat_peta'    => '-6.874796567264648,108.49436727408839',
                 'wa_number'         => '6281123456789',
             ]);
         }

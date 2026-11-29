@@ -5,7 +5,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-xl font-bold text-slate-800">Profil Instansi Puskesmas</h1>
-            <p class="text-sm text-slate-500">Kelola visi, misi, kontak resmi, struktur organisasi, dan foto fasilitas</p>
+            <p class="text-sm text-slate-500">Kelola visi, misi, kontak resmi, logo instansi, dan foto fasilitas</p>
         </div>
     </div>
 
@@ -59,16 +59,10 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                        <label for="alamat" class="block text-sm font-semibold text-slate-700">Alamat Lengkap <span class="text-rose-500">*</span></label>
-                        <input type="text" name="alamat" id="alamat" value="{{ old('alamat', $profil->alamat) }}" required class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                    </div>
-
-                    <div>
-                        <label for="koordinat_peta" class="block text-sm font-semibold text-slate-700">Koordinat Peta (Latitude, Longitude)</label>
-                        <input type="text" name="koordinat_peta" id="koordinat_peta" value="{{ old('koordinat_peta', $profil->koordinat_peta) }}" placeholder="-6.9829285,108.4989679" class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                    </div>
+                <div>
+                    <label for="alamat" class="block text-sm font-semibold text-slate-700">Alamat Lengkap <span class="text-rose-500">*</span></label>
+                    <input type="text" name="alamat" id="alamat" value="{{ old('alamat', $profil->alamat) }}" required class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+                    <p class="text-xs text-slate-400 mt-1.5">Lokasi peta Google Maps pada portal publik diatur secara statis untuk UPTD Puskesmas Cilimus.</p>
                 </div>
             </div>
 
@@ -76,7 +70,7 @@
             <div class="space-y-4">
                 <h2 class="text-base font-bold text-emerald-900 border-b border-emerald-100 pb-2">Berkas Visual & Identitas</h2>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <!-- Logo -->
                     <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
                         <label for="logo" class="block text-xs font-bold text-slate-700 uppercase">Logo Puskesmas</label>
@@ -97,17 +91,6 @@
                             </div>
                         @endif
                         <input type="file" name="foto_fasilitas" id="foto_fasilitas" accept="image/*" class="mt-2 block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-emerald-100 file:text-emerald-800">
-                    </div>
-
-                    <!-- Bagan Struktur Organisasi -->
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
-                        <label for="strukt_organisasi" class="block text-xs font-bold text-slate-700 uppercase">Bagan SOTK Organisasi</label>
-                        @if($profil->strukt_organisasi)
-                            <div class="my-2 p-2 bg-white rounded border border-slate-200 flex items-center justify-center h-20">
-                                <img src="{{ asset('storage/' . $profil->strukt_organisasi) }}" alt="SOTK" class="max-h-16 object-contain">
-                            </div>
-                        @endif
-                        <input type="file" name="strukt_organisasi" id="strukt_organisasi" accept="image/*" class="mt-2 block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:bg-emerald-100 file:text-emerald-800">
                     </div>
                 </div>
             </div>

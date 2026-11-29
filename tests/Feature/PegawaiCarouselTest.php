@@ -290,4 +290,93 @@ class PegawaiCarouselTest extends TestCase
 
         $this->assertDatabaseHas('klaster_ilp', ['id' => $klaster->id]);
     }
+
+    public function test_bagan_sotk_upload_is_moved_from_profil_to_pegawai(): void
+    {
+        Storage::fake('public');
+
+        $profilEdit = $this->actingAs($this->admin)->get(route('admin.profil.edit'));
+        $profilEdit->assertStatus(200);
+        $profilEdit->assertDontSee('name="strukt_organisasi"', false);
+
+        $pegawaiIndex = $this->actingAs($this->admin)->get(route('admin.pegawai.index'));
+        $pegawaiIndex->assertStatus(200);
+        $pegawaiIndex->assertSee('Bagan Struktur Organisasi');
+        $pegawaiIndex->assertSee(route('admin.pegawai.bagan.update'));
+
+        $bagan1 = UploadedFile::fake()->image('sotk_v1.png', 1000, 600);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.pegawai.bagan.update'), [
+                'strukt_organisasi' => $bagan1,
+            ])
+            ->assertRedirect(route('admin.pegawai.index'))
+            ->assertSessionHas('success');
+
+        $profil = ProfilPuskesmas::firstOrFail();
+        $path1 = $profil->strukt_organisasi;
+        $this->assertNotNull($path1);
+        Storage::disk('public')->assertExists($path1);
+
+        // Update replaces old bagan image
+        $bagan2 = UploadedFile::fake()->image('sotk_v2.png', 1000, 600);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.pegawai.bagan.update'), [
+                'strukt_organisasi' => $bagan2,
+            ])
+            ->assertRedirect(route('admin.pegawai.index'));
+
+        $profil->refresh();
+        $path2 = $profil->strukt_organisasi;
+        $this->assertNotEquals($path1, $path2);
+        Storage::disk('public')->assertMissing($path1);
+        Storage::disk('public')->assertExists($path2);
+
+        // Destroy removes uploaded bagan image
+        $this->actingAs($this->admin)
+            ->delete(route('admin.pegawai.bagan.destroy'))
+            ->assertRedirect(route('admin.pegawai.index'));
+
+        $profil->refresh();
+        $this->assertNull($profil->strukt_organisasi);
+        Storage::disk('public')->assertMissing($path2);
+    }
+
+    public function test_google_maps_is_static_and_cannot_be_changed_via_admin_profil(): void
+    {
+        $profil = ProfilPuskesmas::create([
+            'visi'           => 'Visi Awal',
+            'misi'           => ['Misi 1'],
+            'koordinat_peta' => '-6.874796567264648,108.49436727408839',
+        ]);
+
+        $profilEdit = $this->actingAs($this->admin)->get(route('admin.profil.edit'));
+        $profilEdit->assertStatus(200);
+        $profilEdit->assertDontSee('name="koordinat_peta"', false);
+
+        $this->actingAs($this->admin)->put(route('admin.profil.update'), [
+            'visi'           => 'Visi Baru',
+            'misi_text'      => "Misi 1\nMisi 2",
+            'no_telepon'     => '(0232) 8611118',
+            'alamat'         => 'Jl. Raya Cilimus No. 219',
+            'email'          => 'puskesmascilimus@kuningankab.go.id',
+            'wa_number'      => '6281123456789',
+            'koordinat_peta' => '0,0',
+        ])->assertRedirect(route('admin.profil.edit'));
+
+        $profil->refresh();
+        $this->assertEquals('Visi Baru', $profil->visi);
+        $this->assertEquals('-6.874796567264648,108.49436727408839', $profil->koordinat_peta);
+
+        $expectedEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.1318937594874!2d108.49436727408839!3d-6.874796567264648!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f19c05cc54be1%3A0x5f702be95a698e3f!2sUPTD%20Puskesmas%20Cilimus!5e0!3m2!1sen!2sid!4v1795959249247!5m2!1sen!2sid';
+
+        $this->get(route('public.home'))
+            ->assertStatus(200)
+            ->assertSee($expectedEmbed, false);
+
+        $this->get(route('public.feedback.index'))
+            ->assertStatus(200)
+            ->assertSee($expectedEmbed, false);
+    }
 }

@@ -7,7 +7,7 @@
     $waNumber = $profil->wa_number ?? '6281123456789';
     $noTelepon = $profil->no_telepon ?? '(0232) 8611118';
     $email = $profil->email ?? 'puskesmascilimus@kuningankab.go.id';
-    $mapsRouteUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($profil->koordinat_peta ?? '-6.9829285,108.4989679');
+    $mapsRouteUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode('UPTD Puskesmas Cilimus,-6.874796567264648,108.49436727408839');
 @endphp
 
 <x-app-layout>
@@ -150,12 +150,13 @@
                 </a>
             </div>
 
-            <iframe src="https://maps.google.com/maps?q=-6.9829285,108.4989679&hl=id&z=16&output=embed"
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.1318937594874!2d108.49436727408839!3d-6.874796567264648!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f19c05cc54be1%3A0x5f702be95a698e3f!2sUPTD%20Puskesmas%20Cilimus!5e0!3m2!1sen!2sid!4v1795959249247!5m2!1sen!2sid"
                     title="Peta Lokasi UPTD Puskesmas Cilimus"
                     class="w-full h-[400px] rounded-2xl border-0 shadow-sm my-8"
+                    style="border:0;"
+                    allowfullscreen=""
                     loading="lazy"
-                    allowfullscreen
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
 
         {{-- ================================================================= --}}

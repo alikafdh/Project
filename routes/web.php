@@ -79,6 +79,8 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     // 4. Kelola Profil Puskesmas, Pegawai/SOTK & Carousel Beranda
     Route::get('/profil', [ProfileManageController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfileManageController::class, 'update'])->name('profil.update');
+    Route::put('/pegawai/bagan-sotk', [PegawaiController::class, 'updateBagan'])->name('pegawai.bagan.update');
+    Route::delete('/pegawai/bagan-sotk', [PegawaiController::class, 'destroyBagan'])->name('pegawai.bagan.destroy');
     Route::resource('pegawai', PegawaiController::class);
     Route::resource('carousel', CarouselController::class);
 

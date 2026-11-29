@@ -27,11 +27,9 @@ class ProfileManageController extends Controller
             'no_telepon'        => ['required', 'string', 'max:30'],
             'alamat'            => ['required', 'string', 'max:255'],
             'email'             => ['required', 'email', 'max:100'],
-            'koordinat_peta'    => ['nullable', 'string', 'max:150'],
             'wa_number'         => ['required', 'string', 'max:30'],
             'logo'              => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg,webp', 'max:2048'],
             'foto_fasilitas'    => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:3072'],
-            'strukt_organisasi' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
         ]);
 
         // Convert misi text into array of strings
@@ -57,13 +55,6 @@ class ProfileManageController extends Controller
                 Storage::disk('public')->delete($profil->foto_fasilitas);
             }
             $validated['foto_fasilitas'] = $request->file('foto_fasilitas')->store('uploads/profil', 'public');
-        }
-
-        if ($request->hasFile('strukt_organisasi')) {
-            if ($profil->strukt_organisasi && Storage::disk('public')->exists($profil->strukt_organisasi)) {
-                Storage::disk('public')->delete($profil->strukt_organisasi);
-            }
-            $validated['strukt_organisasi'] = $request->file('strukt_organisasi')->store('uploads/profil', 'public');
         }
 
         $profil->fill($validated);

@@ -37,10 +37,6 @@
     if ($carouselUrls->isEmpty() && $fotoFasilitasUrl) {
         $carouselUrls = collect([$fotoFasilitasUrl]);
     }
-
-    $mapQuery = ! empty($profil?->koordinat_peta)
-        ? urlencode($profil->koordinat_peta)
-        : urlencode('UPTD Puskesmas Cilimus, Kuningan');
 @endphp
 
 <x-app-layout>
@@ -543,12 +539,13 @@
                     </div>
 
                     <div class="w-full h-80 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
-                        <iframe src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.1318937594874!2d108.49436727408839!3d-6.874796567264648!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6f19c05cc54be1%3A0x5f702be95a698e3f!2sUPTD%20Puskesmas%20Cilimus!5e0!3m2!1sen!2sid!4v1795959249247!5m2!1sen!2sid"
                                 title="Peta Lokasi UPTD Puskesmas Cilimus Kabupaten Kuningan"
                                 class="w-full h-80 rounded-2xl border-0"
+                                style="border:0;"
+                                allowfullscreen=""
                                 loading="lazy"
-                                allowfullscreen
-                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+                                referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
                 </div>
 
