@@ -21,6 +21,23 @@
     $fotoFasilitasExists = ! empty($profil?->foto_fasilitas) && file_exists(public_path('storage/' . $profil->foto_fasilitas));
     $fotoFasilitasUrl = $fotoFasilitasExists ? asset('storage/' . $profil->foto_fasilitas) : null;
 
+    $carouselUrls = ($carousels ?? collect())
+        ->map(function ($item) {
+            if (! empty($item->gambar) && file_exists(public_path('storage/' . $item->gambar))) {
+                return asset('storage/' . $item->gambar);
+            }
+            if (! empty($item->gambar) && file_exists(public_path($item->gambar))) {
+                return asset($item->gambar);
+            }
+            return null;
+        })
+        ->filter()
+        ->values();
+
+    if ($carouselUrls->isEmpty() && $fotoFasilitasUrl) {
+        $carouselUrls = collect([$fotoFasilitasUrl]);
+    }
+
     $mapQuery = ! empty($profil?->koordinat_peta)
         ? urlencode($profil->koordinat_peta)
         : urlencode('UPTD Puskesmas Cilimus, Kuningan');
@@ -32,6 +49,7 @@
     {{-- ======================================================================= --}}
     <section x-data="{
                 activeSlide: 0,
+                bgImages: {{ \Illuminate\Support\Js::from($carouselUrls) }},
                 slides: [
                     {
                         badge: 'Portal Layanan Publik Resmi Kabupaten Kuningan',
@@ -49,21 +67,31 @@
                         sub: 'Tim dokter jaga, perawat, dan bidan siaga PONED siap melayani kegawatdaruratan dan persalinan sepanjang waktu.'
                     }
                 ],
+                get totalSlides() {
+                    return Math.max(this.slides.length, this.bgImages.length);
+                },
+                get currentSlide() {
+                    return this.slides[this.activeSlide % this.slides.length];
+                },
                 next() {
-                    this.activeSlide = (this.activeSlide + 1) % this.slides.length;
+                    this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
                 },
                 prev() {
-                    this.activeSlide = (this.activeSlide - 1 + this.slides.length) % this.slides.length;
+                    this.activeSlide = (this.activeSlide - 1 + this.totalSlides) % this.totalSlides;
                 }
             }"
             x-init="setInterval(() => next(), 7000)"
             class="relative overflow-hidden bg-[#003822] text-white min-h-[540px] lg:min-h-[600px] flex items-center">
-        {{-- Background Banner Fasilitas & Overlay Gelap --}}
-        @if($fotoFasilitasUrl)
-            <img src="{{ $fotoFasilitasUrl }}"
-                 alt="Gedung Fasilitas UPTD Puskesmas Cilimus"
+        {{-- Background Banner Carousel Dinamis & Overlay Gelap --}}
+        <template x-for="(imgUrl, bgIdx) in bgImages" :key="bgIdx">
+            <img :src="imgUrl"
+                 alt="Banner UPTD Puskesmas Cilimus"
+                 x-show="(activeSlide % bgImages.length) === bgIdx"
+                 x-transition:enter="transition-opacity duration-700"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-35"
                  class="absolute inset-0 w-full h-full object-cover object-center opacity-35">
-        @endif
+        </template>
         <div class="absolute inset-0 bg-gradient-to-r from-[#002415]/95 via-[#003822]/90 to-[#054d2f]/80"></div>
 
         {{-- Dekorasi Pola Halus --}}
@@ -89,7 +117,7 @@
             <div class="max-w-3xl space-y-6">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-emerald-200 text-xs font-semibold uppercase tracking-wider">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span x-text="slides[activeSlide].badge">Portal Layanan Publik Resmi Kabupaten Kuningan</span>
+                    <span x-text="currentSlide.badge">Portal Layanan Publik Resmi Kabupaten Kuningan</span>
                 </div>
 
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
@@ -97,7 +125,7 @@
                     <span class="text-emerald-300 block mt-1">UPTD Puskesmas Cilimus</span>
                 </h2>
 
-                <p class="text-base sm:text-lg text-emerald-50/90 leading-relaxed max-w-2xl" x-text="slides[activeSlide].sub">
+                <p class="text-base sm:text-lg text-emerald-50/90 leading-relaxed max-w-2xl" x-text="currentSlide.sub">
                     Memberikan pelayanan kesehatan tingkat pertama yang bermutu, ramah, dan terjangkau bagi masyarakat Kecamatan Cilimus.
                 </p>
 
@@ -135,7 +163,7 @@
                             <button type="button"
                                     @click="activeSlide = index"
                                     class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium transition-all"
-                                    :class="activeSlide === index ? 'bg-emerald-400 text-[#003822] font-bold' : 'bg-white/10 text-emerald-100/80 hover:bg-white/20'">
+                                    :class="(activeSlide % slides.length) === index ? 'bg-emerald-400 text-[#003822] font-bold' : 'bg-white/10 text-emerald-100/80 hover:bg-white/20'">
                                 <span x-text="slide.tag"></span>
                             </button>
                         </template>

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\CarouselController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeedbackManageController;
 use App\Http\Controllers\Admin\KlasterController;
 use App\Http\Controllers\Admin\LayananController;
+use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PostManageController;
 use App\Http\Controllers\Admin\ProfileManageController;
 use App\Http\Controllers\Admin\ReminderController;
@@ -74,9 +76,11 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     Route::get('/clusters', [KlasterController::class, 'index'])->name('clusters.index');
     Route::resource('layanan', LayananController::class);
 
-    // 4. Kelola Profil Puskesmas
+    // 4. Kelola Profil Puskesmas, Pegawai/SOTK & Carousel Beranda
     Route::get('/profil', [ProfileManageController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfileManageController::class, 'update'])->name('profil.update');
+    Route::resource('pegawai', PegawaiController::class);
+    Route::resource('carousel', CarouselController::class);
 
     // 5. Kotak Masuk Saran Warga
     Route::get('/saran', [FeedbackManageController::class, 'index'])->name('saran.index');

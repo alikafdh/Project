@@ -13,7 +13,7 @@ class KlasterController extends Controller
 {
     public function index(): View
     {
-        $klasters = KlasterILP::withCount(['layanan', 'posts', 'reminders', 'feedbacks'])->get();
+        $klasters = KlasterILP::withCount(['layanan', 'posts', 'reminders', 'feedbacks', 'pegawais'])->get();
 
         return view('admin.klaster.index', compact('klasters'));
     }
@@ -58,8 +58,8 @@ class KlasterController extends Controller
 
     public function destroy(KlasterILP $klaster): RedirectResponse
     {
-        if ($klaster->layanan()->count() > 0) {
-            return back()->with('error', 'Klaster tidak dapat dihapus karena masih memiliki relasi layanan/poliklinik aktif.');
+        if ($klaster->layanan()->count() > 0 || $klaster->reminders()->count() > 0) {
+            return back()->with('error', 'Klaster tidak dapat dihapus karena masih memiliki relasi layanan/poliklinik atau reminder aktif.');
         }
 
         $klaster->delete();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Carousel;
 use App\Models\KlasterILP;
 use App\Models\Layanan;
 use App\Models\Post;
@@ -16,7 +17,8 @@ class HomeController extends Controller
      */
     public function index(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $carousels = Carousel::aktif()->get();
         $klasters = KlasterILP::withCount(['layanan', 'posts'])->get();
         $layananUnggulan = Layanan::with('klaster')
             ->where('status', 'aktif')
@@ -43,6 +45,7 @@ class HomeController extends Controller
 
         return view('public.home', compact(
             'profil',
+            'carousels',
             'klasters',
             'layananUnggulan',
             'laporanTerbaru',

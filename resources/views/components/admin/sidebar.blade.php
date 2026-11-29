@@ -80,6 +80,20 @@
                 <span>Kelola Profil Puskesmas</span>
             </a>
 
+            <!-- 🪪 Kelola Pegawai & SOTK -->
+            <a href="{{ route('admin.pegawai.index') }}" 
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium {{ request()->routeIs('admin.pegawai.*') ? 'bg-[#2E7D32] text-white font-semibold shadow-sm ring-1 ring-white/15' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
+                <span class="material-symbols-outlined text-[20px]">badge</span>
+                <span>Kelola Pegawai &amp; SOTK</span>
+            </a>
+
+            <!-- 🖼️ Kelola Carousel Beranda -->
+            <a href="{{ route('admin.carousel.index') }}" 
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium {{ request()->routeIs('admin.carousel.*') ? 'bg-[#2E7D32] text-white font-semibold shadow-sm ring-1 ring-white/15' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
+                <span class="material-symbols-outlined text-[20px]">view_carousel</span>
+                <span>Kelola Carousel</span>
+            </a>
+
             <!-- 📱 Reminder WhatsApp (Accordion / Sub-Menu) -->
             <div x-data="{ open: {{ $isReminderActive ? 'true' : 'false' }} }" class="space-y-1">
                 <button @click="open = !open" 

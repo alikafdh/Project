@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pegawai;
 use App\Models\ProfilPuskesmas;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ class ProfileController extends Controller
      */
     public function visiMisi(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
         return view('public.profile.visi-misi', compact('profil'));
     }
@@ -31,9 +32,10 @@ class ProfileController extends Controller
      */
     public function strukturOrganisasi(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $pegawais = Pegawai::aktif()->with('klaster')->get();
 
-        return view('public.profile.struktur', compact('profil'));
+        return view('public.profile.struktur', compact('profil', 'pegawais'));
     }
 
     /**
@@ -41,7 +43,7 @@ class ProfileController extends Controller
      */
     public function wilayahKerja(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
         return view('public.profile.wilayah', compact('profil'));
     }
@@ -51,7 +53,7 @@ class ProfileController extends Controller
      */
     public function fasilitas(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
         return view('public.profile.fasilitas', compact('profil'));
     }

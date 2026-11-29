@@ -17,7 +17,7 @@ class FeedbackController extends Controller
      */
     public function index(): View
     {
-        $profil = ProfilPuskesmas::firstOrFail();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
         $klasters = KlasterILP::all();
 
         return view('public.contact', compact('profil', 'klasters'));

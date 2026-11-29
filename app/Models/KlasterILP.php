@@ -37,4 +37,9 @@ class KlasterILP extends Model
     {
         return $this->hasMany(Feedback::class, 'klaster_id');
     }
+
+    public function pegawais(): HasMany
+    {
+        return $this->hasMany(Pegawai::class, 'klaster_id');
+    }
 }
