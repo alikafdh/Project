@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesaBinaan;
 use App\Models\ProfilPuskesmas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,19 +12,33 @@ use Illuminate\View\View;
 
 class ProfileManageController extends Controller
 {
+    /**
+     * Tampilkan form edit profil puskesmas dan daftar desa binaan wilayah kerja.
+     */
     public function edit(): View
     {
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $desaBinaans = DesaBinaan::ordered()->get();
+        $totalPenduduk = $desaBinaans->sum('estimasi_penduduk');
+        $totalPosyandu = $desaBinaans->sum('posyandu_aktif');
 
-        return view('admin.profil.edit', compact('profil'));
+        return view('admin.profil.edit', compact(
+            'profil',
+            'desaBinaans',
+            'totalPenduduk',
+            'totalPosyandu'
+        ));
     }
 
+    /**
+     * Simpan pembaruan profil instansi puskesmas.
+     */
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'visi'              => ['required', 'string'],
-            'misi_text'         => ['required', 'string'], // Raw text separated by newlines
-            'wilayah_kerja'     => ['nullable', 'string'],
+            'misi_text'         => ['required', 'string'],
+            'luas_wilayah'      => ['nullable', 'string', 'max:50'],
             'no_telepon'        => ['required', 'string', 'max:30'],
             'alamat'            => ['required', 'string', 'max:255'],
             'email'             => ['required', 'email', 'max:100'],

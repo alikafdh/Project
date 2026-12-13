@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesaBinaan;
 use App\Models\Pegawai;
 use App\Models\ProfilPuskesmas;
 use Illuminate\View\View;
@@ -44,8 +45,24 @@ class ProfileController extends Controller
     public function wilayahKerja(): View
     {
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $desaBinaans = DesaBinaan::ordered()->get();
+        $totalPenduduk = $desaBinaans->sum('estimasi_penduduk');
+        $totalDesa = $desaBinaans->count();
+        $totalPosyandu = $desaBinaans->sum('posyandu_aktif');
+        $keteranganWilayah = ProfilPuskesmas::formatWilayahKerjaSummary(
+            $totalDesa,
+            $totalPenduduk,
+            $profil->luas_wilayah
+        );
 
-        return view('public.profile.wilayah', compact('profil'));
+        return view('public.profile.wilayah', compact(
+            'profil',
+            'desaBinaans',
+            'totalPenduduk',
+            'totalDesa',
+            'totalPosyandu',
+            'keteranganWilayah'
+        ));
     }
 
     /**

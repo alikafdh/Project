@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CarouselController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DesaBinaanController;
 use App\Http\Controllers\Admin\FeedbackManageController;
 use App\Http\Controllers\Admin\KlasterController;
 use App\Http\Controllers\Admin\LayananController;
@@ -79,6 +80,9 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     // 4. Kelola Profil Puskesmas, Pegawai/SOTK & Carousel Beranda
     Route::get('/profil', [ProfileManageController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfileManageController::class, 'update'])->name('profil.update');
+    Route::post('/desa-binaan', [DesaBinaanController::class, 'store'])->name('desa-binaan.store');
+    Route::put('/desa-binaan/{desaBinaan}', [DesaBinaanController::class, 'update'])->name('desa-binaan.update');
+    Route::delete('/desa-binaan/{desaBinaan}', [DesaBinaanController::class, 'destroy'])->name('desa-binaan.destroy');
     Route::put('/pegawai/bagan-sotk', [PegawaiController::class, 'updateBagan'])->name('pegawai.bagan.update');
     Route::delete('/pegawai/bagan-sotk', [PegawaiController::class, 'destroyBagan'])->name('pegawai.bagan.destroy');
     Route::resource('pegawai', PegawaiController::class);

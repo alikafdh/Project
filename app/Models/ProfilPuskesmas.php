@@ -15,6 +15,7 @@ class ProfilPuskesmas extends Model
         'visi',
         'misi',
         'wilayah_kerja',
+        'luas_wilayah',
         'logo',
         'foto_fasilitas',
         'strukt_organisasi',
@@ -28,4 +29,15 @@ class ProfilPuskesmas extends Model
     protected $casts = [
         'misi' => 'array',
     ];
+
+    /**
+     * Susun ringkasan keterangan cakupan wilayah kerja secara dinamis dari database.
+     */
+    public static function formatWilayahKerjaSummary(int $jumlahDesa, int $jumlahPenduduk, ?string $luasWilayah = null): string
+    {
+        $luas = trim((string) $luasWilayah) !== '' ? trim((string) $luasWilayah) : '24,5 km²';
+        $pendudukFormatted = number_format($jumlahPenduduk, 0, ',', '.');
+
+        return "Kecamatan Cilimus terdiri dari {$jumlahDesa} desa binaan dengan cakupan luas wilayah {$luas} dan jumlah penduduk sasaran {$pendudukFormatted} jiwa.";
+    }
 }

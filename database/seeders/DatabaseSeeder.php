@@ -58,6 +58,7 @@ class DatabaseSeeder extends Seeder
                     'Memperkuat integrasi pelayanan kesehatan lintas klaster siklus hidup sesuai standar ILP Kemenkes RI.',
                 ],
                 'wilayah_kerja'     => 'Kecamatan Cilimus terdiri dari 12 desa binaan dengan cakupan luas wilayah 24.5 km² dan jumlah penduduk sasaran 52.400 jiwa.',
+                'luas_wilayah'      => '24,5 km²',
                 'logo'              => 'uploads/profil/logo-puskesmas.png',
                 'strukt_organisasi' => 'uploads/profil/sotk-cilimus-2024.png',
                 'foto_fasilitas'    => 'uploads/profil/gedung-puskesmas.jpg',
@@ -413,5 +414,8 @@ class DatabaseSeeder extends Seeder
                 'status' => 'aktif',
             ]);
         }
+
+        // 11. SEED 12 DESA BINAAN WILAYAH KERJA CILIMUS
+        $this->call(DesaBinaanSeeder::class);
     }
 }
