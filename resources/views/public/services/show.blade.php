@@ -3,8 +3,6 @@
     $servicesIndexUrl = \Illuminate\Support\Facades\Route::has('public.services.index') ? route('public.services.index') : url('/layanan');
     $alurUrl = \Illuminate\Support\Facades\Route::has('public.services.alur') ? route('public.services.alur') : url('/layanan/alur');
     $hasServiceShow = \Illuminate\Support\Facades\Route::has('public.services.show');
-
-    $gambarAlurExists = ! empty($layanan->gambar_alur) && file_exists(public_path('storage/' . $layanan->gambar_alur));
 @endphp
 
 <x-app-layout>
@@ -63,17 +61,6 @@
                             {{ $layanan->deskripsi ?? 'Pelayanan kesehatan primer terstandar oleh tenaga medis profesional UPTD Puskesmas Cilimus.' }}
                         </p>
                     </div>
-
-                    @if($gambarAlurExists)
-                        <div class="space-y-3 pt-4 border-t border-slate-100">
-                            <h4 class="text-base font-bold text-slate-900">Alur Khusus {{ $layanan->nama_poli }}</h4>
-                            <figure class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                <img src="{{ asset('storage/' . $layanan->gambar_alur) }}"
-                                     alt="Alur Pelayanan {{ $layanan->nama_poli }}"
-                                     class="w-full h-auto rounded-lg object-contain">
-                            </figure>
-                        </div>
-                    @endif
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-4">

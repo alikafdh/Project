@@ -2,15 +2,11 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6">
-    <div class="flex items-center justify-between flex-wrap gap-3">
+    <div class="flex items-center justify-between">
         <div>
             <h1 class="text-xl font-bold text-slate-800">Profil Instansi Puskesmas</h1>
             <p class="text-sm text-slate-500">Kelola visi, misi, cakupan wilayah kerja, daftar desa binaan, kontak resmi, logo, dan foto fasilitas</p>
         </div>
-        <a href="{{ route('public.profile.wilayah') }}" target="_blank" class="h-10 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
-            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-            <span>Lihat Halaman Wilayah Kerja</span>
-        </a>
     </div>
 
     @if($errors->any())

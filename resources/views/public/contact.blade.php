@@ -115,10 +115,19 @@
                     <h2 class="text-lg font-bold text-slate-900">📧 Email &amp; Jam Kerja Loket</h2>
                     <div class="space-y-2 text-sm text-slate-600">
                         <p class="font-semibold text-slate-900 break-all">{{ $email }}</p>
+                        @php
+                            $daftarJadwal = $jadwalBukaList ?? \App\Models\JadwalBukaPuskesmas::ordered()->get();
+                            $pendaftaranSchedules = $daftarJadwal->where('kategori', 'loket');
+                            $ugdSchedules = $daftarJadwal->where('kategori', 'ugd');
+                        @endphp
                         <div class="text-xs space-y-1 text-slate-600 pt-1">
-                            <p><strong>Jadwal Operasional TU &amp; Loket:</strong></p>
-                            <p>Senin–Kamis &amp; Sabtu: 07:30–14:00 WIB</p>
-                            <p>Jumat: 07:30–11:30 WIB</p>
+                            <p><strong>Jadwal Pendaftaran:</strong></p>
+                            @foreach($pendaftaranSchedules as $item)
+                                <p>{{ $item->formatHariLabel() }}: {{ $item->formatJamLabel() }}</p>
+                            @endforeach
+                            @foreach($ugdSchedules as $item)
+                                <p class="text-[#2E7D32] font-semibold pt-0.5">UGD &amp; Persalinan: {{ $item->formatJamLabel() }}</p>
+                            @endforeach
                         </div>
                     </div>
                 </div>

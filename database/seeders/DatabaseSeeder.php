@@ -119,7 +119,6 @@ class DatabaseSeeder extends Seeder
                 'deskripsi'      => 'Pelayanan pemeriksaan kesehatan umum, konsultasi medis, diagnosa penyakit, dan rujukan tingkat lanjut untuk masyarakat umum segala usia.',
                 'jadwal_praktik' => 'Senin–Jumat | 07:30–12:00 WIB',
                 'tenaga_medis'   => 'dr. Hendra Wijaya & Tim Medis',
-                'gambar_alur'    => 'uploads/layanan/alur-poli-umum.png',
                 'status'         => 'aktif',
                 'klaster_id'     => $k3->id,
             ]
@@ -132,7 +131,6 @@ class DatabaseSeeder extends Seeder
                 'deskripsi'      => 'Pelayanan kesehatan gigi dan mulut komprehensif meliputi penambalan gigi, pencabutan, pembersihan karang gigi (scaling), dan edukasi kebersihan mulut.',
                 'jadwal_praktik' => 'Senin–Jumat | 07:30–12:00 WIB',
                 'tenaga_medis'   => 'drg. Santi Widyajanti',
-                'gambar_alur'    => 'uploads/layanan/alur-poli-gigi.png',
                 'status'         => 'aktif',
                 'klaster_id'     => $k3->id,
             ]
@@ -145,7 +143,6 @@ class DatabaseSeeder extends Seeder
                 'deskripsi'      => 'Pemeriksaan antenatal care (ANC) ibu hamil, imunisasi dasar lengkap bayi/balita, pelayanan alat kontrasepsi KB, dan pemantauan gizi anak.',
                 'jadwal_praktik' => 'Senin–Jumat | 07:30–12:00 WIB',
                 'tenaga_medis'   => 'Bd. Hj. Titin Suprihatin, S.Tr.Keb',
-                'gambar_alur'    => 'uploads/layanan/alur-poli-kia.png',
                 'status'         => 'aktif',
                 'klaster_id'     => $k2->id,
             ]
@@ -158,7 +155,6 @@ class DatabaseSeeder extends Seeder
                 'deskripsi'      => 'Penanganan kasus gawat darurat medis cepat 24 jam non-stop serta fasilitas persalinan normal darurat PONED oleh dokter jaga dan bidan siaga.',
                 'jadwal_praktik' => 'Setiap Hari | 24 Jam Non-Stop',
                 'tenaga_medis'   => 'Tim Dokter Jaga & Bidan Siaga PONED',
-                'gambar_alur'    => 'uploads/layanan/alur-ugd.png',
                 'status'         => 'aktif',
                 'klaster_id'     => $k5->id,
             ]
@@ -417,5 +413,8 @@ class DatabaseSeeder extends Seeder
 
         // 11. SEED 12 DESA BINAAN WILAYAH KERJA CILIMUS
         $this->call(DesaBinaanSeeder::class);
+
+        // 12. SEED JADWAL BUKA PUSKESMAS & LOKET PENDAFTARAN
+        $this->call(JadwalBukaSeeder::class);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Feedback;
+use App\Models\JadwalBukaPuskesmas;
 use App\Models\KlasterILP;
 use App\Models\ProfilPuskesmas;
 use Illuminate\Http\RedirectResponse;
@@ -18,9 +19,10 @@ class FeedbackController extends Controller
     public function index(): View
     {
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $jadwalBukaList = JadwalBukaPuskesmas::ordered()->get();
         $klasters = KlasterILP::all();
 
-        return view('public.contact', compact('profil', 'klasters'));
+        return view('public.contact', compact('profil', 'jadwalBukaList', 'klasters'));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Feedback;
+use App\Models\JadwalBukaPuskesmas;
 use App\Models\KlasterILP;
 use App\Models\Layanan;
 use App\Models\Post;
@@ -105,6 +106,177 @@ class AdminCmsTest extends TestCase
         $this->assertDatabaseHas('layanan', [
             'nama_poli' => 'Poli Gigi & Mulut',
         ]);
+    }
+
+    public function test_layanan_poli_uses_unified_alur_and_has_no_per_poli_gambar_alur_upload(): void
+    {
+        Storage::fake('public');
+
+        $klaster = KlasterILP::create([
+            'nama' => 'Klaster 2: Ibu & Anak',
+            'slug' => 'klaster-2-ibu-anak',
+        ]);
+
+        $this->actingAs($this->petugas)
+            ->get(route('admin.layanan.create'))
+            ->assertOk()
+            ->assertDontSee('name="gambar_alur"', false);
+
+        $layanan = Layanan::create([
+            'nama_poli'      => 'Poli KIA & KB',
+            'slug'           => 'poli-kia-kb',
+            'klaster_id'     => $klaster->id,
+            'jadwal_praktik' => 'Senin–Jumat | 07:30–12:00 WIB',
+            'tenaga_medis'   => 'Bd. Hj. Titin',
+            'deskripsi'      => 'Pemeriksaan ibu dan anak',
+            'status'         => 'aktif',
+        ]);
+
+        $this->actingAs($this->petugas)
+            ->get(route('admin.layanan.edit', $layanan))
+            ->assertOk()
+            ->assertDontSee('name="gambar_alur"', false);
+
+        $this->actingAs($this->petugas)
+            ->put(route('admin.layanan.update', $layanan), [
+                'nama_poli'      => 'Poli KIA & Imunisasi',
+                'klaster_id'     => $klaster->id,
+                'jadwal_praktik' => 'Senin–Sabtu | 07:30–12:00 WIB',
+                'tenaga_medis'   => 'Bd. Hj. Titin',
+                'deskripsi'      => 'Pemeriksaan ibu dan anak',
+                'status'         => 'aktif',
+                'gambar_alur'    => UploadedFile::fake()->image('alur.png'),
+            ])
+            ->assertRedirect(route('admin.layanan.index'));
+
+        $layanan->refresh();
+        $this->assertEquals('Poli KIA & Imunisasi', $layanan->nama_poli);
+        $this->assertNull($layanan->gambar_alur);
+        $this->assertEmpty(Storage::disk('public')->allFiles('uploads/layanan'));
+
+        $this->get(route('public.services.show', $layanan->slug))
+            ->assertOk()
+            ->assertDontSee('Alur Khusus')
+            ->assertSee(route('public.services.alur'));
+
+        $this->get(route('public.services.alur'))
+            ->assertOk()
+            ->assertSee('diagram-alur-pelayanan-cilimus.png');
+    }
+
+    public function test_jadwal_buka_puskesmas_formats_selected_days_and_hours_consistently(): void
+    {
+        $seninSabtu = new JadwalBukaPuskesmas([
+            'hari'      => ['sabtu', 'senin', 'rabu', 'selasa', 'kamis'],
+            'jam_buka'  => '07:30',
+            'jam_tutup' => '11:30',
+            'is_24_jam' => false,
+        ]);
+        $this->assertEquals('Senin – Kamis & Sabtu', $seninSabtu->formatHariLabel());
+        $this->assertEquals('07:30 – 11:30 WIB', $seninSabtu->formatJamLabel());
+
+        $seninRabuJumat = new JadwalBukaPuskesmas([
+            'hari'      => ['jumat', 'senin', 'rabu'],
+            'jam_buka'  => '08:00',
+            'jam_tutup' => '12:00',
+            'is_24_jam' => false,
+        ]);
+        $this->assertEquals('Senin, Rabu & Jumat', $seninRabuJumat->formatHariLabel());
+        $this->assertEquals('08:00 – 12:00 WIB', $seninRabuJumat->formatJamLabel());
+
+        $seninJumat = new JadwalBukaPuskesmas([
+            'hari'      => ['senin', 'selasa', 'rabu', 'kamis', 'jumat'],
+            'jam_buka'  => '08:00',
+            'jam_tutup' => '14:00',
+            'is_24_jam' => false,
+        ]);
+        $this->assertEquals('Senin – Jumat', $seninJumat->formatHariLabel());
+
+        $semuaHari = new JadwalBukaPuskesmas([
+            'hari'      => array_keys(JadwalBukaPuskesmas::DAYS),
+            'is_24_jam' => true,
+        ]);
+        $this->assertEquals('Setiap Hari', $semuaHari->formatHariLabel());
+        $this->assertEquals('24 Jam Non-Stop', $semuaHari->formatJamLabel());
+    }
+
+    public function test_admin_can_create_update_and_delete_jadwal_buka_by_days_and_hours(): void
+    {
+        $indexResponse = $this->actingAs($this->petugas)->get(route('admin.layanan.index'));
+        $indexResponse->assertOk();
+        $indexResponse->assertSee('Jadwal Buka Puskesmas');
+        $indexResponse->assertSee('Tambah Jadwal Buka');
+        $indexResponse->assertSeeInOrder([
+            'Jadwal Buka Puskesmas',
+            'Daftar Layanan &amp; Poliklinik',
+            'Tambah Poliklinik Baru',
+        ], false);
+        $indexResponse->assertSee('Senin – Kamis &amp; Sabtu', false);
+
+        $this->actingAs($this->petugas)
+            ->from(route('admin.layanan.index'))
+            ->post(route('admin.layanan.jadwal-buka.store'), [
+                'kategori'  => 'rawat_jalan',
+                'hari'      => [],
+                'jam_buka'  => '12:00',
+                'jam_tutup' => '10:00',
+            ])
+            ->assertRedirect(route('admin.layanan.index'))
+            ->assertSessionHasErrors(['kategori', 'hari', 'jam_tutup']);
+
+        $this->actingAs($this->petugas)
+            ->post(route('admin.layanan.jadwal-buka.store'), [
+                'kategori'   => 'loket',
+                'hari'       => ['senin', 'rabu', 'jumat'],
+                'jam_buka'   => '08:00',
+                'jam_tutup'  => '12:30',
+                'keterangan' => 'Loket Khusus Sore',
+                'urutan'     => 4,
+            ])
+            ->assertRedirect(route('admin.layanan.index'));
+
+        $created = JadwalBukaPuskesmas::where('keterangan', 'Loket Khusus Sore')->firstOrFail();
+        $this->assertEquals(['senin', 'rabu', 'jumat'], $created->hari);
+
+        $this->get(route('public.services.alur'))
+            ->assertOk()
+            ->assertSee('Jadwal Pendaftaran')
+            ->assertSee('UGD &amp; Persalinan (PONED)', false)
+            ->assertDontSee('Pelayanan Rawat Jalan &amp; TU', false)
+            ->assertSee('Senin, Rabu &amp; Jumat', false)
+            ->assertSee('08:00 – 12:30 WIB')
+            ->assertSee('Loket Khusus Sore');
+
+        $this->get(route('public.services.index'))
+            ->assertOk()
+            ->assertSee('Senin, Rabu &amp; Jumat: 08:00 – 12:30 WIB', false);
+
+        $pendaftaran = JadwalBukaPuskesmas::where('kategori', 'loket')->orderBy('urutan')->firstOrFail();
+        $this->actingAs($this->petugas)
+            ->put(route('admin.layanan.jadwal-buka.update', $pendaftaran), [
+                'kategori'   => 'loket',
+                'hari'       => ['senin', 'selasa', 'rabu', 'kamis'],
+                'jam_buka'   => '07:45',
+                'jam_tutup'  => '14:15',
+                'keterangan' => 'Pendaftaran Diperbarui',
+                'urutan'     => 1,
+            ])
+            ->assertRedirect(route('admin.layanan.index'));
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('Senin – Kamis:')
+            ->assertSee('07:45 – 14:15 WIB');
+
+        $this->get(route('public.feedback.index'))
+            ->assertOk()
+            ->assertSee('Senin – Kamis: 07:45 – 14:15 WIB');
+
+        $this->actingAs($this->petugas)
+            ->delete(route('admin.layanan.jadwal-buka.destroy', $created))
+            ->assertRedirect(route('admin.layanan.index'));
+
+        $this->assertDatabaseMissing('jadwal_buka_puskesmas', ['id' => $created->id]);
     }
 
     public function test_admin_can_view_posts_index_with_filters(): void

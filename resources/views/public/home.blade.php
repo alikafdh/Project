@@ -183,6 +183,11 @@
     <section class="relative z-30 -mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {{-- Kartu 1: Jam Operasional --}}
+            @php
+                $daftarJadwal = $jadwalBukaList ?? \App\Models\JadwalBukaPuskesmas::ordered()->get();
+                $pendaftaranSchedules = $daftarJadwal->where('kategori', 'loket');
+                $ugdSchedules = $daftarJadwal->where('kategori', 'ugd');
+            @endphp
             <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 flex flex-col justify-between">
                 <div class="flex items-start gap-4">
                     <div class="w-12 h-12 rounded-xl bg-[#E8F5E9] text-[#2E7D32] flex items-center justify-center flex-shrink-0">
@@ -194,14 +199,18 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-sm">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-600">Rawat Jalan:</span>
-                        <span class="font-semibold text-slate-900">07:30–14:00 WIB</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-600">UGD &amp; Persalinan:</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#2E7D32] font-bold text-xs">Buka 24 Jam</span>
-                    </div>
+                    @foreach($pendaftaranSchedules as $item)
+                        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                            <span class="text-slate-600">{{ $item->formatHariLabel() }}:</span>
+                            <span class="font-semibold text-slate-900 text-right">{{ $item->formatJamLabel() }}</span>
+                        </div>
+                    @endforeach
+                    @foreach($ugdSchedules as $item)
+                        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                            <span class="text-slate-600">UGD &amp; Persalinan:</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#2E7D32] font-bold text-xs">{{ $item->formatJamLabel() }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 @php
     $profil = $profil ?? \App\Models\ProfilPuskesmas::first();
     $klasters = $klasters ?? \App\Models\KlasterILP::orderBy('id')->get();
+    $jadwalBukaList = $jadwalBukaList ?? \App\Models\JadwalBukaPuskesmas::ordered()->get();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -34,7 +35,7 @@
         @yield('content')
     </main>
 
-    <x-public.footer :profil="$profil" :klasters="$klasters" />
+    <x-public.footer :profil="$profil" :klasters="$klasters" :jadwal-buka-list="$jadwalBukaList" />
 
     <x-public.whatsapp-fab :profil="$profil" />
 

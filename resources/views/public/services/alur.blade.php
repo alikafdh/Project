@@ -61,31 +61,37 @@
             </figure>
         </div>
 
-        {{-- Strip Jam Buka Loket Pendaftaran --}}
+        {{-- Strip Jam Buka Puskesmas (Jadwal Pendaftaran & UGD) --}}
+        @php
+            $daftarJadwal = ($jadwalBukaList ?? \App\Models\JadwalBukaPuskesmas::ordered()->get())
+                ->whereIn('kategori', ['loket', 'ugd']);
+        @endphp
         <div class="bg-[#003822] text-white rounded-2xl p-6 sm:p-8 shadow-md">
             <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
                 <span class="material-symbols-outlined text-[18px]">schedule</span>
-                <span>Jam Buka Loket Pendaftaran &amp; Kegawatdaruratan</span>
+                <span>Jadwal Pendaftaran &amp; Kegawatdaruratan</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white/10 border border-white/15 rounded-xl p-4">
-                    <p class="text-xs text-emerald-200 uppercase font-semibold">Senin – Kamis &amp; Sabtu</p>
-                    <p class="text-xl font-bold text-white mt-1">07:30 – 11:30 WIB</p>
-                    <p class="text-xs text-emerald-100/80 mt-1">Pendaftaran Loket Rawat Jalan</p>
-                </div>
-                <div class="bg-white/10 border border-white/15 rounded-xl p-4">
-                    <p class="text-xs text-emerald-200 uppercase font-semibold">Khusus Hari Jumat</p>
-                    <p class="text-xl font-bold text-white mt-1">07:30 – 10:30 WIB</p>
-                    <p class="text-xs text-emerald-100/80 mt-1">Pendaftaran Loket Rawat Jalan</p>
-                </div>
-                <div class="bg-emerald-500/20 border border-emerald-400/40 rounded-xl p-4">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <p class="text-xs text-emerald-200 uppercase font-semibold">UGD &amp; Persalinan (PONED)</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($daftarJadwal as $item)
+                    @php
+                        $isUgd = $item->kategori === 'ugd';
+                    @endphp
+                    <div class="{{ $isUgd ? 'bg-emerald-500/20 border-emerald-400/40' : 'bg-white/10 border-white/15' }} border rounded-xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $isUgd ? 'bg-emerald-400/20 text-emerald-100' : 'bg-white/10 text-emerald-200' }}">
+                                    @if($isUgd)
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    @endif
+                                    <span>{{ $item->kategoriLabel() }}</span>
+                                </span>
+                            </div>
+                            <p class="text-xs text-emerald-200 uppercase font-semibold">{{ $item->formatHariLabel() }}</p>
+                            <p class="text-xl font-bold text-white mt-1">{{ $item->formatJamLabel() }}</p>
+                        </div>
+                        <p class="text-xs text-emerald-100/80 mt-2">{{ $item->keterangan ?: $item->kategoriLabel() }}</p>
                     </div>
-                    <p class="text-xl font-bold text-white mt-1">24 Jam Non-Stop</p>
-                    <p class="text-xs text-emerald-100/80 mt-1">Setiap Hari Termasuk Hari Libur</p>
-                </div>
+                @endforeach
             </div>
         </div>
 

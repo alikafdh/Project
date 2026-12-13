@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalBukaPuskesmas;
 use App\Models\KlasterILP;
 use App\Models\Layanan;
+use App\Models\ProfilPuskesmas;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,8 +28,9 @@ class ServiceController extends Controller
         }
 
         $layananList = $layanan->get();
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
-        return view('public.services.index', compact('klasters', 'layananList'));
+        return view('public.services.index', compact('klasters', 'layananList', 'profil'));
     }
 
     /**
@@ -53,6 +56,9 @@ class ServiceController extends Controller
      */
     public function alurPelayanan(): View
     {
-        return view('public.services.alur');
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $jadwalBukaList = JadwalBukaPuskesmas::ordered()->get();
+
+        return view('public.services.alur', compact('profil', 'jadwalBukaList'));
     }
 }

@@ -11,7 +11,7 @@
     </div>
 
     <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-        <form action="{{ route('admin.layanan.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="{{ route('admin.layanan.store') }}" method="POST" class="space-y-6">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -48,19 +48,12 @@
                 <textarea name="deskripsi" id="deskripsi" rows="3" placeholder="Uraian layanan pemeriksaan, konsultasi, dan tindakan medis..." class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">{{ old('deskripsi') }}</textarea>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                    <label for="status" class="block text-sm font-semibold text-slate-700">Status Layanan <span class="text-rose-500">*</span></label>
-                    <select name="status" id="status" required class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                        <option value="aktif" {{ old('status') === 'aktif' ? 'selected' : '' }}>Aktif Melayani</option>
-                        <option value="nonaktif" {{ old('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif / Sementara Tutup</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="gambar_alur" class="block text-sm font-semibold text-slate-700">Unggah Gambar Alur Poli (Opsional)</label>
-                    <input type="file" name="gambar_alur" id="gambar_alur" accept="image/*" class="mt-1.5 block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
-                </div>
+            <div class="max-w-xs">
+                <label for="status" class="block text-sm font-semibold text-slate-700">Status Layanan <span class="text-rose-500">*</span></label>
+                <select name="status" id="status" required class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+                    <option value="aktif" {{ old('status') === 'aktif' ? 'selected' : '' }}>Aktif Melayani</option>
+                    <option value="nonaktif" {{ old('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif / Sementara Tutup</option>
+                </select>
             </div>
 
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">

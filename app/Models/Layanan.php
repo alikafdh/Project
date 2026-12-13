@@ -18,7 +18,6 @@ class Layanan extends Model
         'deskripsi',
         'jadwal_praktik',
         'tenaga_medis',
-        'gambar_alur',
         'status',
         'klaster_id',
     ];

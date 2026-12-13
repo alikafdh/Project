@@ -1,4 +1,4 @@
-@props(['profil' => null, 'klasters' => collect()])
+@props(['profil' => null, 'klasters' => collect(), 'jadwalBukaList' => null])
 
 @php
     $homeUrl = \Illuminate\Support\Facades\Route::has('public.home') ? route('public.home') : url('/');
@@ -10,6 +10,9 @@
 
     $waNumber = $profil->wa_number ?? '6281123456789';
     $hasServicesRoute = \Illuminate\Support\Facades\Route::has('public.services.index');
+    $daftarJadwal = $jadwalBukaList ?? \App\Models\JadwalBukaPuskesmas::ordered()->get();
+    $loketSchedules = $daftarJadwal->where('kategori', 'loket');
+    $ugdSchedules = $daftarJadwal->where('kategori', 'ugd');
 @endphp
 
 <footer class="bg-[#003822] text-white pt-12 pb-6">
@@ -110,10 +113,15 @@
                     <li class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-emerald-300 mt-0.5 flex-shrink-0">schedule</span>
                         <div class="text-xs leading-relaxed">
-                            <p class="font-semibold text-white">Jam Operasional Loket:</p>
-                            <p>Senin–Kamis &amp; Sabtu: 07:30–11:30 WIB</p>
-                            <p>Jumat: 07:30–10:30 WIB</p>
-                            <p class="text-emerald-300 font-semibold mt-0.5">UGD &amp; Persalinan: 24 Jam</p>
+                            <p class="font-semibold text-white">Jadwal Pendaftaran:</p>
+                            @foreach($loketSchedules as $item)
+                                <p>{{ $item->formatHariLabel() }}: {{ $item->formatJamLabel() }}</p>
+                            @endforeach
+                            @foreach($ugdSchedules as $item)
+                                <p class="text-emerald-300 font-semibold mt-0.5">
+                                    UGD &amp; Persalinan: {{ $item->formatJamLabel() }}
+                                </p>
+                            @endforeach
                         </div>
                     </li>
                     <li class="flex items-center gap-2.5">

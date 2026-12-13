@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CarouselController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DesaBinaanController;
 use App\Http\Controllers\Admin\FeedbackManageController;
+use App\Http\Controllers\Admin\JadwalBukaController;
 use App\Http\Controllers\Admin\KlasterController;
 use App\Http\Controllers\Admin\LayananController;
 use App\Http\Controllers\Admin\PegawaiController;
@@ -75,6 +76,9 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     // 3. Kelola Klaster ILP & Layanan Poliklinik
     Route::resource('klaster', KlasterController::class);
     Route::get('/clusters', [KlasterController::class, 'index'])->name('clusters.index');
+    Route::post('/layanan/jadwal-buka', [JadwalBukaController::class, 'store'])->name('layanan.jadwal-buka.store');
+    Route::put('/layanan/jadwal-buka/{jadwalBuka}', [JadwalBukaController::class, 'update'])->name('layanan.jadwal-buka.update');
+    Route::delete('/layanan/jadwal-buka/{jadwalBuka}', [JadwalBukaController::class, 'destroy'])->name('layanan.jadwal-buka.destroy');
     Route::resource('layanan', LayananController::class);
 
     // 4. Kelola Profil Puskesmas, Pegawai/SOTK & Carousel Beranda

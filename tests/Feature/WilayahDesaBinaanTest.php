@@ -66,6 +66,7 @@ class WilayahDesaBinaanTest extends TestCase
         $editPage->assertSee('Tambah Desa Binaan');
         $editPage->assertDontSee('name="wilayah_kerja"', false);
         $editPage->assertDontSee('Keterangan Cakupan Wilayah Kerja (Otomatis dari Database)');
+        $editPage->assertDontSee('Lihat Halaman Wilayah Kerja');
         $editPage->assertSee('name="luas_wilayah"', false);
 
         $this->actingAs($this->admin)->put(route('admin.profil.update'), [
