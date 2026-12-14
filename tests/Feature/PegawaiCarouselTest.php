@@ -50,9 +50,26 @@ class PegawaiCarouselTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.pegawai.create'))
             ->assertStatus(200)
-            ->assertSee('Tambah Pegawai / Pejabat SOTK');
+            ->assertSee('Tambah Pegawai / Pejabat SOTK')
+            ->assertSee('Status Kepegawaian')
+            ->assertSee('ASN')
+            ->assertSee('Non-ASN')
+            ->assertDontSee('>Aktif<', false)
+            ->assertDontSee('>Nonaktif<', false);
 
         $fotoAwal = UploadedFile::fake()->image('dokter1.jpg', 300, 300);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.pegawai.create'))
+            ->post(route('admin.pegawai.store'), [
+                'nama_lengkap' => 'Invalid Status',
+                'jabatan'      => 'Staf',
+                'kategori'     => 'klaster',
+                'urutan'       => 1,
+                'status'       => 'aktif',
+            ])
+            ->assertRedirect(route('admin.pegawai.create'))
+            ->assertSessionHasErrors('status');
 
         $storeResponse = $this->actingAs($this->admin)->post(route('admin.pegawai.store'), [
             'nama_lengkap' => 'dr. Ratna Wulandari',
@@ -63,7 +80,7 @@ class PegawaiCarouselTest extends TestCase
             'tugas'        => 'Koordinasi Poli KIA dan imunisasi.',
             'klaster_id'   => $klaster->id,
             'urutan'       => 1,
-            'status'       => 'aktif',
+            'status'       => 'asn',
             'foto'         => $fotoAwal,
         ]);
 
@@ -76,16 +93,19 @@ class PegawaiCarouselTest extends TestCase
 
         // Index with filter
         $this->actingAs($this->admin)
-            ->get(route('admin.pegawai.index', ['kategori' => 'klaster', 'search' => 'Ratna']))
+            ->get(route('admin.pegawai.index', ['kategori' => 'klaster', 'status' => 'asn', 'search' => 'Ratna']))
             ->assertStatus(200)
             ->assertSee('dr. Ratna Wulandari')
-            ->assertSee('Pembina (IV/a)');
+            ->assertSee('Pembina (IV/a)')
+            ->assertSee('Pegawai ASN')
+            ->assertSee('Pegawai Non-ASN');
 
-        // Edit page & update with new foto
+        // Edit page & update to Non-ASN with new foto
         $this->actingAs($this->admin)
             ->get(route('admin.pegawai.edit', $pegawai))
             ->assertStatus(200)
-            ->assertSee('dr. Ratna Wulandari');
+            ->assertSee('dr. Ratna Wulandari')
+            ->assertSee('Status Kepegawaian');
 
         $fotoBaru = UploadedFile::fake()->image('dokter1_baru.jpg', 300, 300);
 
@@ -98,7 +118,7 @@ class PegawaiCarouselTest extends TestCase
             'tugas'        => 'Pimpinan operasional fasilitas.',
             'klaster_id'   => null,
             'urutan'       => 1,
-            'status'       => 'aktif',
+            'status'       => 'non_asn',
             'foto'         => $fotoBaru,
         ]);
 
@@ -106,6 +126,7 @@ class PegawaiCarouselTest extends TestCase
         $pegawai->refresh();
         $this->assertEquals('dr. Ratna Wulandari, M.Kes', $pegawai->nama_lengkap);
         $this->assertEquals('pimpinan', $pegawai->kategori);
+        $this->assertEquals('non_asn', $pegawai->status);
         Storage::disk('public')->assertMissing($oldFotoPath);
         Storage::disk('public')->assertExists($pegawai->foto);
 
@@ -168,7 +189,7 @@ class PegawaiCarouselTest extends TestCase
         Storage::disk('public')->assertMissing($latestImagePath);
     }
 
-    public function test_public_struktur_page_displays_active_pegawai_ordered_by_urutan(): void
+    public function test_public_struktur_page_displays_pegawai_with_asn_non_asn_status_ordered_by_urutan(): void
     {
         ProfilPuskesmas::create([
             'visi' => 'Visi Puskesmas Cilimus',
@@ -189,7 +210,7 @@ class PegawaiCarouselTest extends TestCase
             'tugas'        => 'Tugas Klaster 1',
             'klaster_id'   => $klaster->id,
             'urutan'       => 2,
-            'status'       => 'aktif',
+            'status'       => 'asn',
         ]);
 
         Pegawai::create([
@@ -200,24 +221,25 @@ class PegawaiCarouselTest extends TestCase
             'kategori'     => 'pimpinan',
             'tugas'        => 'Tugas Pimpinan',
             'urutan'       => 1,
-            'status'       => 'aktif',
+            'status'       => 'asn',
         ]);
 
         Pegawai::create([
-            'nama_lengkap' => 'Pejabat Nonaktif',
-            'nip'          => '19990101 202001 1 003',
-            'jabatan'      => 'Staf Nonaktif',
+            'nama_lengkap' => 'Staf Non ASN',
+            'nip'          => null,
+            'jabatan'      => 'Staf Administrasi',
             'kategori'     => 'klaster',
             'urutan'       => 3,
-            'status'       => 'nonaktif',
+            'status'       => 'non_asn',
         ]);
 
         $response = $this->get(route('public.profile.struktur'));
 
         $response->assertStatus(200);
-        $response->assertSeeInOrder(['Pejabat Pertama', 'Pejabat Kedua']);
+        $response->assertSeeInOrder(['Pejabat Pertama', 'Pejabat Kedua', 'Staf Non ASN']);
         $response->assertSee('Pembina Tk. I (IV/b)');
-        $response->assertDontSee('Pejabat Nonaktif');
+        $response->assertSee('ASN');
+        $response->assertSee('Non-ASN');
     }
 
     public function test_public_home_loads_only_active_carousels_ordered_by_urutan(): void

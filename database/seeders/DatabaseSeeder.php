@@ -300,7 +300,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/kepala-puskesmas.jpg',
                 'klaster_id'   => null,
                 'urutan'       => 1,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'H. Ade Mulyana, S.Kep., Ners',
@@ -312,7 +312,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/kasubbag-tu.jpg',
                 'klaster_id'   => $k1->id,
                 'urutan'       => 2,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'Hj. Nining Sartika, S.ST',
@@ -324,7 +324,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/pj-klaster-1.jpg',
                 'klaster_id'   => $k1->id,
                 'urutan'       => 3,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'dr. Ratna Wulandari',
@@ -336,7 +336,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/pj-klaster-2.jpg',
                 'klaster_id'   => $k2->id,
                 'urutan'       => 4,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'dr. Hendra Wijaya',
@@ -348,7 +348,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/pj-klaster-3.jpg',
                 'klaster_id'   => $k3->id,
                 'urutan'       => 5,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'Ns. Asep Saefullah, S.Kep',
@@ -360,7 +360,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/pj-klaster-4.jpg',
                 'klaster_id'   => $k4->id,
                 'urutan'       => 6,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'dr. M. Fajar Sidik',
@@ -372,7 +372,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/pj-lintas-klaster.jpg',
                 'klaster_id'   => $k5->id,
                 'urutan'       => 7,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'apt. Siti Rahmawati, S.Farm',
@@ -384,7 +384,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/koordinator-farmasi.jpg',
                 'klaster_id'   => $k5->id,
                 'urutan'       => 8,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
             [
                 'nama_lengkap' => 'Dadan Ramdani, A.Md.AK',
@@ -396,7 +396,7 @@ class DatabaseSeeder extends Seeder
                 'foto'         => 'uploads/pegawai/koordinator-lab.jpg',
                 'klaster_id'   => $k5->id,
                 'urutan'       => 9,
-                'status'       => 'aktif',
+                'status'       => 'asn',
             ],
         ];
 

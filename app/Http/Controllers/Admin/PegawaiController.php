@@ -49,8 +49,8 @@ class PegawaiController extends Controller
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
 
         $totalPegawai = Pegawai::count();
-        $aktifCount = Pegawai::where('status', 'aktif')->count();
-        $nonaktifCount = Pegawai::where('status', 'nonaktif')->count();
+        $asnCount = Pegawai::where('status', Pegawai::STATUS_ASN)->count();
+        $nonAsnCount = Pegawai::where('status', Pegawai::STATUS_NON_ASN)->count();
         $pimpinanCount = Pegawai::where('kategori', 'pimpinan')->count();
 
         return view('admin.pegawai.index', compact(
@@ -58,10 +58,36 @@ class PegawaiController extends Controller
             'klasters',
             'profil',
             'totalPegawai',
-            'aktifCount',
-            'nonaktifCount',
+            'asnCount',
+            'nonAsnCount',
             'pimpinanCount'
         ));
+    }
+
+    /**
+     * Validasi payload tambah/ubah data pegawai.
+     *
+     * @return array<string, mixed>
+     */
+    private function validatePegawai(Request $request, ?Pegawai $pegawai = null): array
+    {
+        $nipRule = ['nullable', 'string', 'max:30'];
+        $nipRule[] = $pegawai
+            ? Rule::unique('pegawais', 'nip')->ignore($pegawai->id)
+            : 'unique:pegawais,nip';
+
+        return $request->validate([
+            'nama_lengkap' => ['required', 'string', 'max:150'],
+            'nip'          => $nipRule,
+            'jabatan'      => ['required', 'string', 'max:150'],
+            'golongan'     => ['nullable', 'string', 'max:50'],
+            'kategori'     => ['required', 'in:pimpinan,klaster,lintas'],
+            'tugas'        => ['nullable', 'string', 'max:2000'],
+            'klaster_id'   => ['nullable', 'exists:klaster_ilp,id'],
+            'urutan'       => ['required', 'integer', 'min:0', 'max:65535'],
+            'status'       => ['required', Rule::in(array_keys(Pegawai::STATUS_OPTIONS))],
+            'foto'         => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+        ]);
     }
 
     /**
@@ -80,18 +106,7 @@ class PegawaiController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_lengkap' => ['required', 'string', 'max:150'],
-            'nip'          => ['nullable', 'string', 'max:30', 'unique:pegawais,nip'],
-            'jabatan'      => ['required', 'string', 'max:150'],
-            'golongan'     => ['nullable', 'string', 'max:50'],
-            'kategori'     => ['required', 'in:pimpinan,klaster,lintas'],
-            'tugas'        => ['nullable', 'string', 'max:2000'],
-            'klaster_id'   => ['nullable', 'exists:klaster_ilp,id'],
-            'urutan'       => ['required', 'integer', 'min:0', 'max:65535'],
-            'status'       => ['required', 'in:aktif,nonaktif'],
-            'foto'         => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-        ]);
+        $validated = $this->validatePegawai($request);
 
         if ($request->hasFile('foto')) {
             $validated['foto'] = $request->file('foto')->store('uploads/pegawai', 'public');
@@ -125,18 +140,7 @@ class PegawaiController extends Controller
      */
     public function update(Request $request, Pegawai $pegawai): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_lengkap' => ['required', 'string', 'max:150'],
-            'nip'          => ['nullable', 'string', 'max:30', Rule::unique('pegawais', 'nip')->ignore($pegawai->id)],
-            'jabatan'      => ['required', 'string', 'max:150'],
-            'golongan'     => ['nullable', 'string', 'max:50'],
-            'kategori'     => ['required', 'in:pimpinan,klaster,lintas'],
-            'tugas'        => ['nullable', 'string', 'max:2000'],
-            'klaster_id'   => ['nullable', 'exists:klaster_ilp,id'],
-            'urutan'       => ['required', 'integer', 'min:0', 'max:65535'],
-            'status'       => ['required', 'in:aktif,nonaktif'],
-            'foto'         => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-        ]);
+        $validated = $this->validatePegawai($request, $pegawai);
 
         if ($request->hasFile('foto')) {
             if ($pegawai->foto && Storage::disk('public')->exists($pegawai->foto)) {

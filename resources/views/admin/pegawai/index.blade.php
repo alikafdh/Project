@@ -61,12 +61,12 @@
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Status Aktif</span>
-                    <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ $aktifCount }}</h3>
-                    <p class="text-xs text-emerald-600 font-medium mt-0.5 truncate">Ditampilkan di portal publik</p>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pegawai ASN</span>
+                    <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ $asnCount }}</h3>
+                    <p class="text-xs text-emerald-600 font-medium mt-0.5 truncate">Status kepegawaian ASN</p>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">check_circle</span>
+                    <span class="material-symbols-outlined text-[24px]">verified_user</span>
                 </div>
             </div>
 
@@ -83,12 +83,12 @@
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nonaktif</span>
-                    <h3 class="text-2xl font-bold text-slate-600 mt-1">{{ $nonaktifCount }}</h3>
-                    <p class="text-xs text-slate-400 mt-0.5 truncate">Disembunyikan dari publik</p>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pegawai Non-ASN</span>
+                    <h3 class="text-2xl font-bold text-sky-700 mt-1">{{ $nonAsnCount }}</h3>
+                    <p class="text-xs text-sky-600 font-medium mt-0.5 truncate">Status kepegawaian Non-ASN</p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 flex-shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">visibility_off</span>
+                <div class="w-12 h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 flex-shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">badge</span>
                 </div>
             </div>
         </div>
@@ -206,8 +206,9 @@
                     <div class="w-full lg:w-36">
                         <select name="status" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:bg-white focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                             <option value="">Semua Status</option>
-                            <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                            <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                            @foreach(\App\Models\Pegawai::STATUS_OPTIONS as $statusKey => $statusLabel)
+                                <option value="{{ $statusKey }}" {{ request('status') === $statusKey ? 'selected' : '' }}>{{ $statusLabel }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -273,7 +274,7 @@
                                         <div class="min-w-0">
                                             <div class="font-bold text-slate-800 truncate">{{ $pegawai->nama_lengkap }}</div>
                                             <div class="text-xs font-mono text-slate-400">
-                                                {{ $pegawai->nip ? 'NIP: ' . $pegawai->nip : 'Non-ASN / Tanpa NIP' }}
+                                                {{ $pegawai->nip ? 'NIP: ' . $pegawai->nip : 'Tanpa NIP' }}
                                             </div>
                                         </div>
                                     </div>
@@ -297,16 +298,13 @@
                                     @endif
                                 </td>
                                 <td class="py-4 px-3 text-center whitespace-nowrap">
-                                    @if($pegawai->status === 'aktif')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                            Nonaktif
-                                        </span>
-                                    @endif
+                                    @php
+                                        $statusBadge = $pegawai->statusBadgeClasses();
+                                    @endphp
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $statusBadge['badge'] }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
+                                        {{ $pegawai->statusLabel() }}
+                                    </span>
                                 </td>
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">

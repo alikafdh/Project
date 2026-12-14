@@ -170,6 +170,7 @@
                             'lintas'   => 'Lintas Klaster',
                             default    => 'Klaster ILP',
                         };
+                        $statusBadge = $pejabat->statusBadgeClasses();
                     @endphp
                     <article x-show="filter === 'semua' || filter === '{{ $pejabat->kategori }}'"
                              x-transition
@@ -199,9 +200,16 @@
                                 {{ $pejabat->jabatan }}
                             </p>
 
-                            <div class="mt-3 pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                            <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-500">
                                 <p><strong class="text-slate-700">NIP:</strong> {{ $pejabat->nip ?? '-' }}</p>
                                 <p><strong class="text-slate-700">Gol/Pangkat:</strong> {{ $pejabat->golongan ?? '-' }}</p>
+                                <p class="flex items-center gap-1.5">
+                                    <strong class="text-slate-700">Status:</strong>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $statusBadge['badge'] }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $statusBadge['dot'] }}"></span>
+                                        <span>{{ $pejabat->statusLabel() }}</span>
+                                    </span>
+                                </p>
                             </div>
 
                             @if($pejabat->tugas)
@@ -213,7 +221,7 @@
                     </article>
                 @empty
                     <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500 text-sm">
-                        Belum ada data pejabat struktur organisasi yang aktif.
+                        Belum ada data pejabat struktur organisasi yang terdaftar.
                     </div>
                 @endforelse
             </div>

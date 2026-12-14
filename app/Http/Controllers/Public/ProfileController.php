@@ -34,7 +34,7 @@ class ProfileController extends Controller
     public function strukturOrganisasi(): View
     {
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
-        $pegawais = Pegawai::aktif()->with('klaster')->get();
+        $pegawais = Pegawai::ordered()->with('klaster')->get();
 
         return view('public.profile.struktur', compact('profil', 'pegawais'));
     }

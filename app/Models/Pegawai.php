@@ -11,6 +11,19 @@ class Pegawai extends Model
 {
     use HasFactory;
 
+    public const STATUS_ASN = 'asn';
+    public const STATUS_NON_ASN = 'non_asn';
+
+    /**
+     * Pilihan status kepegawaian pegawai puskesmas.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_OPTIONS = [
+        self::STATUS_ASN     => 'ASN',
+        self::STATUS_NON_ASN => 'Non-ASN',
+    ];
+
     protected $table = 'pegawais';
 
     protected $fillable = [
@@ -47,10 +60,38 @@ class Pegawai extends Model
     }
 
     /**
-     * Scope pegawai aktif terurut ascending berdasarkan urutan tampilan.
+     * Scope seluruh pegawai terurut ascending berdasarkan urutan tampilan dan ID.
      */
-    public function scopeAktif(Builder $query): Builder
+    public function scopeOrdered(Builder $query): Builder
     {
-        return $query->where('status', 'aktif')->orderBy('urutan', 'asc');
+        return $query->orderBy('urutan', 'asc')->orderBy('id', 'asc');
+    }
+
+    /**
+     * Label status kepegawaian yang tampil di admin dan halaman struktur publik.
+     */
+    public function statusLabel(): string
+    {
+        return self::STATUS_OPTIONS[$this->status] ?? 'Non-ASN';
+    }
+
+    /**
+     * Kelas badge Tailwind untuk status kepegawaian ASN atau Non-ASN.
+     *
+     * @return array{badge: string, dot: string}
+     */
+    public function statusBadgeClasses(): array
+    {
+        if ($this->status === self::STATUS_ASN) {
+            return [
+                'badge' => 'bg-emerald-50 text-[#15803D] border-emerald-200',
+                'dot'   => 'bg-[#2E7D32]',
+            ];
+        }
+
+        return [
+            'badge' => 'bg-sky-50 text-sky-700 border-sky-200',
+            'dot'   => 'bg-sky-600',
+        ];
     }
 }

@@ -123,11 +123,12 @@
 
                     <div>
                         <label for="status" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Status <span class="text-rose-500">*</span>
+                            Status Kepegawaian <span class="text-rose-500">*</span>
                         </label>
                         <select name="status" id="status" required class="w-full h-11 px-3 rounded-xl border-slate-200 text-xs font-medium focus:border-[#2E7D32] focus:ring-[#2E7D32]">
-                            <option value="aktif" {{ old('status', 'aktif') === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                            <option value="nonaktif" {{ old('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                            @foreach(\App\Models\Pegawai::STATUS_OPTIONS as $statusKey => $statusLabel)
+                                <option value="{{ $statusKey }}" {{ old('status', \App\Models\Pegawai::STATUS_ASN) === $statusKey ? 'selected' : '' }}>{{ $statusLabel }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
