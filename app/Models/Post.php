@@ -21,6 +21,7 @@ class Post extends Model
         'file_pdf',
         'periode_bulan',
         'periode_tahun',
+        'grafik_data',
         'waktu_kegiatan',
         'lokasi_kegiatan',
         'sasaran_peserta',
@@ -33,6 +34,7 @@ class Post extends Model
         'waktu_kegiatan' => 'datetime',
         'periode_tahun'  => 'integer',
         'views'          => 'integer',
+        'grafik_data'    => 'array',
     ];
 
     protected static function booted(): void

@@ -312,6 +312,8 @@
                                     class="w-full h-10 px-2.5 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                             </div>
                         </div>
+
+                        @include('admin.posts.partials.grafik-editor', ['post' => $post])
                     </div>
 
                     <!-- CARD 2: SECTION DINAMIS AGENDA (Muncul jika radio Agenda aktif) -->
