@@ -81,11 +81,7 @@ class SendWhatsAppReminders extends Command
         $failedCount = 0;
 
         foreach ($reminders as $reminder) {
-            $pesan = str_replace(
-                ['{nama_pasien}', '{tanggal}', '{nama_puskesmas}'],
-                [$reminder->nama_pasien, $now->translatedFormat('d F Y'), 'UPTD Puskesmas Cilimus'],
-                $reminder->template_pesan ?? 'Yth. Pasien Puskesmas Cilimus, ini adalah pesan pengingat jadwal pemeriksaan Anda.'
-            );
+            $pesan = $reminder->renderTemplateMessage($now);
 
             $result = $gateway->sendMessage($reminder->nomor_wa, $pesan);
 

@@ -17,8 +17,9 @@ class EnsureUserIsActive
     public function handle(Request $request, Closure $next, string $status = 'aktif'): Response
     {
         $user = $request->user();
+        $isAllowed = ! $user || ($status === 'aktif' ? $user->isAktif() : $user->status === $status);
 
-        if ($user && $user->status !== $status) {
+        if (! $isAllowed) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

@@ -128,14 +128,6 @@ class PostManageController extends Controller
     }
 
     /**
-     * Pratinjau atau alihkan ke halaman ubah.
-     */
-    public function show(Post $post): RedirectResponse
-    {
-        return redirect()->route('admin.posts.edit', $post);
-    }
-
-    /**
      * Tampilkan formulir edit konten.
      */
     public function edit(Post $post): View

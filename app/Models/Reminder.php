@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,5 +40,21 @@ class Reminder extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(ReminderLog::class, 'reminder_id');
+    }
+
+    /**
+     * Render isi template pesan reminder dengan mengganti placeholder standar.
+     */
+    public function renderTemplateMessage(?Carbon $date = null): string
+    {
+        $targetDate = ($date ?? now())->translatedFormat('d F Y');
+        $template = $this->template_pesan
+            ?: 'Yth. Pasien Puskesmas Cilimus, ini adalah pesan pengingat jadwal pemeriksaan Anda.';
+
+        return str_replace(
+            ['{nama_pasien}', '{tanggal}', '{nama_puskesmas}'],
+            [$this->nama_pasien, $targetDate, 'UPTD Puskesmas Cilimus'],
+            $template
+        );
     }
 }

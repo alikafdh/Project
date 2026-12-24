@@ -45,9 +45,7 @@ class FeedbackManageController extends Controller
 
         $klasters = KlasterILP::all();
 
-        $viewName = view()->exists('admin.feedback.index') ? 'admin.feedback.index' : 'admin.saran.index';
-
-        return view($viewName, compact(
+        return view('admin.feedback.index', compact(
             'feedbacks',
             'klasters',
             'totalFeedback',

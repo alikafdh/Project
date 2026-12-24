@@ -53,16 +53,17 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
-                    <form action="{{ route('admin.saran.destroy', $saran) }}" method="POST" onsubmit="return confirm('Hapus saran ini?');">
-                        @csrf
-                        @method('DELETE')
-                        <x-admin.btn-delete type="submit" label="Hapus Saran Permanen" />
-                    </form>
+                    <x-admin.btn-delete type="submit" form="delete-saran-form" label="Hapus Saran Permanen" />
 
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm shadow-emerald-700/30">
                         Simpan Tindak Lanjut
                     </button>
                 </div>
+            </form>
+
+            <form id="delete-saran-form" action="{{ route('admin.saran.destroy', $saran) }}" method="POST" onsubmit="return confirm('Hapus saran ini?');" class="hidden">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>

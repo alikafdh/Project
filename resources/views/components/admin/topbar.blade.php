@@ -1,7 +1,7 @@
 @props(['title' => null])
 
 @php
-    $unreadFeedbackCount = $unreadFeedbackCount ?? \App\Models\Feedback::where('status', 'baru')->count();
+    $unreadFeedbackCount = $unreadFeedbackCount ?? 0;
 
     $currentRoute = request()->route() ? request()->route()->getName() : '';
     $breadcrumbTitle = 'Dashboard';

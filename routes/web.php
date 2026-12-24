@@ -72,15 +72,15 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // 2. Kelola Informasi / Posts (Laporan, Berita, Agenda)
-    Route::resource('posts', PostManageController::class);
+    Route::resource('posts', PostManageController::class)->except(['show']);
 
     // 3. Kelola Klaster ILP & Layanan Poliklinik
-    Route::resource('klaster', KlasterController::class);
+    Route::resource('klaster', KlasterController::class)->except(['show']);
     Route::get('/clusters', [KlasterController::class, 'index'])->name('clusters.index');
     Route::post('/layanan/jadwal-buka', [JadwalBukaController::class, 'store'])->name('layanan.jadwal-buka.store');
     Route::put('/layanan/jadwal-buka/{jadwalBuka}', [JadwalBukaController::class, 'update'])->name('layanan.jadwal-buka.update');
     Route::delete('/layanan/jadwal-buka/{jadwalBuka}', [JadwalBukaController::class, 'destroy'])->name('layanan.jadwal-buka.destroy');
-    Route::resource('layanan', LayananController::class);
+    Route::resource('layanan', LayananController::class)->except(['show']);
 
     // 4. Kelola Profil Puskesmas, Pegawai/SOTK & Carousel Beranda
     Route::get('/profil', [ProfileManageController::class, 'edit'])->name('profil.edit');
@@ -90,8 +90,8 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     Route::delete('/desa-binaan/{desaBinaan}', [DesaBinaanController::class, 'destroy'])->name('desa-binaan.destroy');
     Route::put('/pegawai/bagan-sotk', [PegawaiController::class, 'updateBagan'])->name('pegawai.bagan.update');
     Route::delete('/pegawai/bagan-sotk', [PegawaiController::class, 'destroyBagan'])->name('pegawai.bagan.destroy');
-    Route::resource('pegawai', PegawaiController::class);
-    Route::resource('carousel', CarouselController::class);
+    Route::resource('pegawai', PegawaiController::class)->except(['show']);
+    Route::resource('carousel', CarouselController::class)->except(['show']);
 
     // 5. Kotak Masuk Saran Warga
     Route::get('/saran', [FeedbackManageController::class, 'index'])->name('saran.index');
@@ -118,7 +118,7 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
 
     // 7. Kelola Akun Admin (Khusus Superadmin)
     Route::middleware('role:superadmin')->group(function () {
-        Route::resource('users', UserManageController::class);
+        Route::resource('users', UserManageController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });
 

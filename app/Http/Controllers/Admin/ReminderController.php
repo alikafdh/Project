@@ -134,26 +134,6 @@ class ReminderController extends Controller
     }
 
     /**
-     * Ganti placeholder token template pesan.
-     */
-    private function renderTemplateMessage(Reminder $reminder): string
-    {
-        return str_replace(
-            ['{nama_pasien}', '{tanggal}', '{nama_puskesmas}'],
-            [$reminder->nama_pasien, now()->translatedFormat('d F Y'), 'UPTD Puskesmas Cilimus'],
-            $reminder->template_pesan ?? 'Yth. Pasien Puskesmas Cilimus, ini adalah pesan pengingat jadwal pemeriksaan Anda.'
-        );
-    }
-
-    /**
-     * Format respon gateway agar ringkas dan aman disimpan ke kolom keterangan.
-     */
-    private function formatGatewayResponse(mixed $response, string $fallback, bool $isSuccess = false): string
-    {
-        return ReminderLog::summarizeGatewayResponse($response, $isSuccess, $fallback);
-    }
-
-    /**
      * TAB 1: Daftar & Pengelolaan Pasien Reminder.
      */
     public function patients(Request $request): View
@@ -370,7 +350,7 @@ class ReminderController extends Controller
 
             $pesan = ! empty($validated['message'])
                 ? $validated['message']
-                : $this->renderTemplateMessage($reminder);
+                : $reminder->renderTemplateMessage();
         } else {
             $targetPhone = $this->formatPhoneNumber($validated['target_phone'] ?? '+6281234567890');
             $pesan = $validated['message'] ?? 'Uji coba transmisi pesan WhatsApp Gateway UPTD Puskesmas Cilimus pada ' . now()->format('d/m/Y H:i:s');
@@ -379,7 +359,7 @@ class ReminderController extends Controller
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
         $isSuccess = (bool) ($result['success'] ?? false);
-        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Uji coba transmisi selesai', $isSuccess);
+        $keterangan = ReminderLog::summarizeGatewayResponse($result['response'] ?? null, $isSuccess, 'Uji coba transmisi selesai');
 
         if ($reminder) {
             ReminderLog::create([
@@ -462,7 +442,7 @@ class ReminderController extends Controller
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
         $isSuccess = (bool) ($result['success'] ?? false);
-        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Pengiriman ulang berhasil', $isSuccess);
+        $keterangan = ReminderLog::summarizeGatewayResponse($result['response'] ?? null, $isSuccess, 'Pengiriman ulang berhasil');
 
         $log->update([
             'waktu_kirim' => now(),

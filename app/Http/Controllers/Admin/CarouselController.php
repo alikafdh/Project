@@ -67,14 +67,6 @@ class CarouselController extends Controller
     }
 
     /**
-     * Alihkan tampilan detail ke halaman ubah banner carousel.
-     */
-    public function show(Carousel $carousel): RedirectResponse
-    {
-        return redirect()->route('admin.carousel.edit', $carousel);
-    }
-
-    /**
      * Tampilkan formulir ubah banner carousel.
      */
     public function edit(Carousel $carousel): View

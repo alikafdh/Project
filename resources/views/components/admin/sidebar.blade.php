@@ -1,5 +1,5 @@
 @php
-    $unreadFeedbackCount = $unreadFeedbackCount ?? \App\Models\Feedback::where('status', 'baru')->count();
+    $unreadFeedbackCount = $unreadFeedbackCount ?? 0;
     $isReminderActive = request()->routeIs('admin.reminders.*');
 @endphp
 
@@ -155,7 +155,7 @@
             </a>
 
             <!-- 👥 Kelola Akun (Khusus Superadmin) -->
-            @if(auth()->check() && auth()->user()->peran === 'superadmin')
+            @if(auth()->user()?->isSuperadmin())
                 <a href="{{ route('admin.users.index') }}" 
                    class="flex items-center justify-between px-3 py-2.5 rounded-xl transition-all text-sm font-medium {{ request()->routeIs('admin.users.*') ? 'bg-[#2E7D32] text-white font-semibold shadow-sm ring-1 ring-white/15' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
                     <div class="flex items-center gap-3">

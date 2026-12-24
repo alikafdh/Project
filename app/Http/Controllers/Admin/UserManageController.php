@@ -17,7 +17,7 @@ class UserManageController extends Controller
      */
     private function authorizeSuperadmin(): void
     {
-        if (auth()->user()?->peran !== 'superadmin') {
+        if (! auth()->user()?->isSuperadmin()) {
             abort(403, 'Halaman ini khusus Superadmin.');
         }
     }
@@ -66,16 +66,6 @@ class UserManageController extends Controller
     }
 
     /**
-     * Tampilkan form pembuatan akun baru (jika diakses via rute terpisah).
-     */
-    public function create(): View
-    {
-        $this->authorizeSuperadmin();
-
-        return view('admin.users.create');
-    }
-
-    /**
      * Simpan pendaftaran akun pengelola baru.
      */
     public function store(Request $request): RedirectResponse
@@ -96,16 +86,6 @@ class UserManageController extends Controller
         User::create($validated);
 
         return redirect()->route('admin.users.index')->with('success', 'Akun petugas pengelola berhasil didaftarkan.');
-    }
-
-    /**
-     * Tampilkan form edit akun (jika diakses via rute terpisah).
-     */
-    public function edit(User $user): View
-    {
-        $this->authorizeSuperadmin();
-
-        return view('admin.users.edit', compact('user'));
     }
 
     /**

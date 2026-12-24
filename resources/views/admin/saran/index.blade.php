@@ -1,1 +1,0 @@
-@include('admin.feedback.index')

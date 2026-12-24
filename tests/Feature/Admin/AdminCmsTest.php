@@ -1103,4 +1103,42 @@ class AdminCmsTest extends TestCase
         $response->assertDontSee('📞');
         $response->assertDontSee('📧');
     }
+
+    public function test_dead_admin_routes_are_disabled_and_saran_show_has_no_nested_forms(): void
+    {
+        foreach ([
+            'admin.posts.show',
+            'admin.klaster.show',
+            'admin.layanan.show',
+            'admin.pegawai.show',
+            'admin.carousel.show',
+            'admin.users.create',
+            'admin.users.edit',
+            'admin.users.show',
+        ] as $routeName) {
+            $this->assertFalse(\Illuminate\Support\Facades\Route::has($routeName), "Route {$routeName} should not be registered.");
+        }
+
+        $saran = Feedback::create([
+            'nama_pengirim' => 'Warga Uji Form',
+            'kontak'        => '081234567899',
+            'subjek'        => 'Uji Hapus Saran',
+            'isi_pesan'     => 'Memastikan form hapus terpisah.',
+            'status'        => 'baru',
+        ]);
+
+        $res = $this->actingAs($this->petugas)->get(route('admin.saran.show', $saran));
+        $res->assertOk();
+        $res->assertSee('id="delete-saran-form"', false);
+        $res->assertSee('form="delete-saran-form"', false);
+
+        // Ensure delete form appears after closing the read form (not nested inside it)
+        $html = $res->getContent();
+        $readPos = strpos($html, route('admin.saran.read', $saran));
+        $deleteFormPos = strpos($html, 'id="delete-saran-form"');
+        $this->assertNotFalse($readPos);
+        $this->assertNotFalse($deleteFormPos);
+        $this->assertGreaterThan($readPos, $deleteFormPos);
+        $this->assertStringContainsString('</form>', substr($html, $readPos, $deleteFormPos - $readPos));
+    }
 }

@@ -118,14 +118,6 @@ class PegawaiController extends Controller
     }
 
     /**
-     * Alihkan tampilan detail ke halaman ubah pegawai.
-     */
-    public function show(Pegawai $pegawai): RedirectResponse
-    {
-        return redirect()->route('admin.pegawai.edit', $pegawai);
-    }
-
-    /**
      * Tampilkan formulir ubah data pegawai.
      */
     public function edit(Pegawai $pegawai): View
