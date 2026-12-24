@@ -5,7 +5,7 @@
         : url('/kontak/kirim-saran');
 
     $waNumber = $profil->wa_number ?? '6281123456789';
-    $noTelepon = $profil->no_telepon ?? '(0232) 8611118';
+    $noTelepon = $profil->no_telepon ?? '(0232) 614403';
     $email = $profil->email ?? 'puskesmascilimus@kuningankab.go.id';
     $mapsRouteUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode('UPTD Puskesmas Cilimus,-6.874796567264648,108.49436727408839');
 @endphp
@@ -25,15 +25,6 @@
                 <span>/</span>
                 <span class="text-white font-semibold">Kontak &amp; Saran</span>
             </nav>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
-                    Layanan Aspirasi &amp; Keluhan Masyarakat
-                </span>
-                <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 text-xs font-semibold">
-                    Responsif, Transparan &amp; Akuntabel
-                </span>
-            </div>
 
             <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
                 Hubungi Kami &amp; Sampaikan Saran
@@ -55,7 +46,7 @@
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[26px]">location_on</span>
                     </div>
-                    <h2 class="text-lg font-bold text-slate-900">📍 Alamat Lengkap</h2>
+                    <h2 class="text-lg font-bold text-slate-900">Alamat Lengkap</h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
                         {{ $profil->alamat }}
                     </p>
@@ -78,7 +69,7 @@
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[26px]">call</span>
                     </div>
-                    <h2 class="text-lg font-bold text-slate-900">📞 Telepon &amp; WhatsApp</h2>
+                    <h2 class="text-lg font-bold text-slate-900">Telepon &amp; WhatsApp</h2>
                     <div class="space-y-2 text-sm text-slate-600">
                         <div class="flex items-center justify-between gap-2">
                             <span>Hotline UGD 24 Jam:</span>
@@ -112,7 +103,7 @@
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-[#2E7D32] flex items-center justify-center">
                         <span class="material-symbols-outlined text-[26px]">mail</span>
                     </div>
-                    <h2 class="text-lg font-bold text-slate-900">📧 Email &amp; Jam Kerja Loket</h2>
+                    <h2 class="text-lg font-bold text-slate-900">Email &amp; Jam Kerja Loket</h2>
                     <div class="space-y-2 text-sm text-slate-600">
                         <p class="font-semibold text-slate-900 break-all">{{ $email }}</p>
                         @php

@@ -28,7 +28,7 @@
 
     <div class="header">
         <h1>UPTD Puskesmas Cilimus</h1>
-        <p>Jl. Raya Cilimus No. 219, Kec. Cilimus, Kab. Kuningan, Jawa Barat 45556 | Telp: (0232) 8611118</p>
+        <p>Jl. Raya Cilimus No. 219, Kec. Cilimus, Kab. Kuningan, Jawa Barat 45556 | Telp: (0232) 614403</p>
         <p><strong>Laporan Rekapitulasi Riwayat Pengiriman Reminder WhatsApp Pasien</strong></p>
     </div>
 
@@ -56,7 +56,7 @@
                             {{ strtoupper($log->status) }}
                         </span>
                     </td>
-                    <td>{{ $log->keterangan }}</td>
+                    <td>{{ $log->formattedKeterangan() }}</td>
                     <td style="font-size: 10px;">{{ $log->pesan_terkirim ?? '-' }}</td>
                 </tr>
             @endforeach

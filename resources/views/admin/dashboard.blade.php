@@ -17,16 +17,6 @@
                         <span class="material-symbols-outlined text-[15px] text-slate-500">calendar_month</span>
                         <span>{{ now()->translatedFormat('l, d F Y') }}</span>
                     </span>
-                    <span class="text-slate-300">•</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-100">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                        <span>Sistem Online • Status Aktif</span>
-                    </span>
-                    <span class="text-slate-300">•</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-[#2E7D32] font-semibold border border-green-200">
-                        <span class="material-symbols-outlined text-[15px] text-[#2E7D32]">hub</span>
-                        <span>Standar ILP Kemenkes RI</span>
-                    </span>
                 </div>
             </div>
 
@@ -37,11 +27,7 @@
                     <span class="material-symbols-outlined text-[18px]">chat</span>
                     <span>Kelola Reminder Pasien</span>
                 </a>
-                <a href="{{ route('admin.posts.create') }}" 
-                   class="bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-all">
-                    <span class="material-symbols-outlined text-[18px]">add_circle</span>
-                    <span>+ Buat Informasi Baru</span>
-                </a>
+                <x-admin.btn-add :href="route('admin.posts.create')" label="Buat Informasi Baru" />
             </div>
         </section>
 
@@ -149,11 +135,7 @@
                            class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
                             Lihat Semua
                         </a>
-                        <a href="{{ route('admin.posts.create') }}" 
-                           class="px-3 py-1.5 rounded-lg bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold flex items-center gap-1 transition-colors shadow-xs">
-                            <span class="material-symbols-outlined text-[16px]">add</span>
-                            <span>Tambah</span>
-                        </a>
+                        <x-admin.btn-add :href="route('admin.posts.create')" label="Tambah" class="!h-8 !px-3 !rounded-lg" />
                     </div>
                 </div>
 
@@ -161,8 +143,7 @@
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                                <th class="py-2.5 px-3 rounded-l-lg w-16" scope="col">Thumbnail</th>
-                                <th class="py-2.5 px-3" scope="col">Judul Post</th>
+                                <th class="py-2.5 px-3 rounded-l-lg" scope="col">Judul Post</th>
                                 <th class="py-2.5 px-2" scope="col">Tipe</th>
                                 <th class="py-2.5 px-2" scope="col">Status</th>
                                 <th class="py-2.5 px-3" scope="col">Tanggal</th>
@@ -172,19 +153,6 @@
                         <tbody class="divide-y divide-slate-100 text-slate-700">
                             @forelse($kontenTerbaru as $post)
                                 <tr class="hover:bg-slate-50/80 transition-colors">
-                                    <!-- Kolom Thumbnail (56x40px) -->
-                                    <td class="py-3 px-3">
-                                        <div class="w-14 h-10 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold overflow-hidden flex-shrink-0 shadow-2xs">
-                                            @if($post->foto_thumbnail)
-                                                <img src="{{ asset($post->foto_thumbnail) }}" alt="{{ $post->judul }}" class="w-full h-full object-cover">
-                                            @else
-                                                <span class="material-symbols-outlined text-[20px]">
-                                                    {{ $post->tipe === 'laporan' ? 'analytics' : ($post->tipe === 'agenda' ? 'event' : 'newspaper') }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </td>
-
                                     <!-- Kolom Judul Post -->
                                     <td class="py-3 px-3">
                                         <div class="flex flex-col min-w-0">
@@ -234,16 +202,12 @@
 
                                     <!-- Kolom Aksi Edit -->
                                     <td class="py-3 px-3 text-right whitespace-nowrap">
-                                        <a href="{{ route('admin.posts.edit', $post) }}" 
-                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors">
-                                            <span class="material-symbols-outlined text-[15px]">edit</span>
-                                            <span>Edit</span>
-                                        </a>
+                                        <x-admin.btn-edit :href="route('admin.posts.edit', $post)" />
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                                    <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
                                         Belum ada konten publikasi yang dibuat.
                                     </td>
                                 </tr>
@@ -393,8 +357,8 @@
                                 </td>
 
                                 <!-- Keterangan / Pesan Terkirim -->
-                                <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate" title="{{ $log->pesan_terkirim ?? $log->keterangan }}">
-                                    {{ $log->keterangan ?? \Illuminate\Support\Str::limit($log->pesan_terkirim, 45) }}
+                                <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate" title="{{ $log->pesan_terkirim ?? $log->formattedKeterangan() }}">
+                                    {{ $log->formattedKeterangan() !== '-' ? $log->formattedKeterangan() : \Illuminate\Support\Str::limit($log->pesan_terkirim, 45) }}
                                 </td>
 
                                 <!-- Rincian Tombol -->

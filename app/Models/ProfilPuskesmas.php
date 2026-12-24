@@ -38,6 +38,6 @@ class ProfilPuskesmas extends Model
         $luas = trim((string) $luasWilayah) !== '' ? trim((string) $luasWilayah) : '14,77 km²';
         $pendudukFormatted = number_format($jumlahPenduduk, 0, ',', '.');
 
-        return "Kecamatan Cilimus terdiri dari {$jumlahDesa} desa binaan dengan cakupan luas wilayah {$luas} dan jumlah penduduk sasaran {$pendudukFormatted} jiwa.";
+        return "UPTD Puskesmas Kecamatan Cilimus terdiri dari {$jumlahDesa} desa binaan dengan cakupan luas wilayah {$luas} dan jumlah penduduk sasaran {$pendudukFormatted} jiwa.";
     }
 }

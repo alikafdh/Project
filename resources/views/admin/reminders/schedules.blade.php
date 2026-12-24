@@ -64,24 +64,10 @@
         <!-- Sub-Tabs Horizontal Navigation Bar -->
         <div class="flex items-center justify-between flex-wrap gap-4">
             <x-admin.reminder-nav active="schedules" />
-
-            <a href="#form-buat-jadwal"
-               class="h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:opacity-95"
-               style="background-color: #2E7D32;">
-                <span class="material-symbols-outlined text-[18px]">tune</span>
-                <span>+ Buat Jadwal Baru</span>
-            </a>
         </div>
 
         <!-- Header Section -->
         <div class="space-y-1">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span>Admin Portal</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span>Kelola Reminder WhatsApp</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Jadwal &amp; Template</span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Jadwal &amp; Template Reminder WhatsApp</h1>
             <p class="text-sm text-slate-500 max-w-3xl leading-relaxed">
                 Atur konfigurasi jadwal pengiriman, sesuaikan template pesan pasien terdaftar, dan uji koneksi gateway WhatsApp Fonnte tanpa perlu menginput ulang data pasien.

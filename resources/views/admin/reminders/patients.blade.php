@@ -73,24 +73,11 @@
         <div class="flex items-center justify-between flex-wrap gap-4">
             <x-admin.reminder-nav active="patients" />
 
-            <button type="button"
-                    @click="openRegisterModal()"
-                    class="h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:opacity-95"
-                    style="background-color: #2E7D32;">
-                <span class="material-symbols-outlined text-[18px]">person_add</span>
-                <span>+ Daftarkan Pasien Baru</span>
-            </button>
+            <x-admin.btn-add @click="openRegisterModal()" label="Tambah Pasien Baru" />
         </div>
 
         <!-- Header Section -->
         <div class="space-y-1">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span>Admin Portal</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span>Kelola Reminder WhatsApp</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Pasien Terdaftar</span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Daftar Pasien Reminder WhatsApp</h1>
             <p class="text-sm text-slate-500 max-w-3xl leading-relaxed">
                 Pusat pengelolaan data pasien, jadwal pengiriman otomatis, serta template pesan reminder WhatsApp UPTD Puskesmas Cilimus.
@@ -303,17 +290,16 @@
                                 </td>
 
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1 justify-end">
+                                    <div class="inline-flex items-center gap-1.5 justify-end">
                                         <button type="button"
                                                 @click="openTestModal({ id: {{ $patient->id }}, nama_pasien: '{{ addslashes($patient->nama_pasien) }}', nomor_wa: '{{ $patient->nomor_wa }}' })"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors"
+                                                class="h-8 px-2.5 rounded-lg border border-emerald-200 bg-white text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                                                 title="Uji coba kirim pesan WhatsApp">
                                             <span class="material-symbols-outlined text-[15px]">send</span>
                                             <span>Tes Kirim</span>
                                         </button>
 
-                                        <button type="button"
-                                                @click="openEditModal({
+                                        <x-admin.btn-edit @click="openEditModal({
                                                     id: {{ $patient->id }},
                                                     nama_pasien: @js($patient->nama_pasien),
                                                     nomor_wa: @js($patient->nomor_wa),
@@ -325,18 +311,9 @@
                                                     jadwal: @js($patient->jadwal),
                                                     template_pesan: @js($patient->template_pesan),
                                                     status: @js($patient->status)
-                                                }, '{{ route('admin.reminders.update', $patient) }}')"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors"
-                                                title="Edit Data &amp; Jadwal Pasien">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
+                                                }, '{{ route('admin.reminders.update', $patient) }}')" />
 
-                                        <button type="button"
-                                                @click="openDeleteModal('{{ route('admin.reminders.destroy', $patient) }}', '{{ addslashes($patient->nama_pasien) }}')"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                title="Hapus Data Pasien">
-                                            <span class="material-symbols-outlined text-[18px]">delete</span>
-                                        </button>
+                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.reminders.destroy', $patient) }}', '{{ addslashes($patient->nama_pasien) }}')" />
                                     </div>
                                 </td>
                             </tr>
@@ -348,7 +325,7 @@
                                             <span class="material-symbols-outlined text-[26px]">person_off</span>
                                         </div>
                                         <p class="font-semibold text-slate-600">Belum ada pasien reminder terdaftar.</p>
-                                        <p class="text-xs text-slate-400 mt-1">Gunakan tombol "+ Daftarkan Pasien Baru" di atas untuk mendaftarkan nomor WhatsApp pasien.</p>
+                                        <p class="text-xs text-slate-400 mt-1">Gunakan tombol "Tambah Pasien Baru" di atas untuk mendaftarkan nomor WhatsApp pasien.</p>
                                     </div>
                                 </td>
                             </tr>

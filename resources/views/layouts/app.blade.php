@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ isset($title) ? $title . ' - ' : '' }}UPTD Puskesmas Cilimus — Dinas Kesehatan Kabupaten Kuningan</title>
+    <title>@isset($title){{ $title }} - @endisset{{ 'UPTD Puskesmas Cilimus — Dinas Kesehatan Kabupaten Kuningan' }}</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

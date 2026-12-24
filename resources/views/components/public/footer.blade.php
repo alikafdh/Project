@@ -34,11 +34,6 @@
                     Puskesmas Ramah, Berkualitas, dan Terjangkau melayani masyarakat Kecamatan Cilimus dan sekitarnya dengan standar Integrasi Layanan Primer (ILP).
                 </p>
 
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold tracking-wide uppercase">
-                    <span class="material-symbols-outlined text-[15px] text-emerald-300">verified</span>
-                    <span>Akreditasi Paripurna</span>
-                </div>
-
                 <div class="flex items-start gap-2 text-xs text-emerald-100/80 pt-1">
                     <span class="material-symbols-outlined text-[16px] text-emerald-300 mt-0.5 flex-shrink-0">location_on</span>
                     <span>{{ $profil->alamat ?? 'Jl. Raya Cilimus No. 219, Kec. Cilimus, Kab. Kuningan, Jawa Barat 45556' }}</span>
@@ -126,7 +121,7 @@
                     </li>
                     <li class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-emerald-300 flex-shrink-0">call</span>
-                        <span>{{ $profil->no_telepon ?? '(0232) 8611118' }}</span>
+                        <span>{{ $profil->no_telepon ?? '(0232) 614403' }}</span>
                     </li>
                     <li class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-emerald-300 flex-shrink-0">mail</span>

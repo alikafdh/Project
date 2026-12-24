@@ -22,7 +22,7 @@ class HomeController extends Controller
         $jadwalBukaList = JadwalBukaPuskesmas::ordered()->get();
         $carousels = Carousel::aktif()->get();
         $klasters = KlasterILP::withCount(['layanan', 'posts'])->get();
-        $layananUnggulan = Layanan::with('klaster')
+        $layananList = Layanan::with('klaster')
             ->where('status', 'aktif')
             ->take(4)
             ->get();
@@ -50,7 +50,7 @@ class HomeController extends Controller
             'jadwalBukaList',
             'carousels',
             'klasters',
-            'layananUnggulan',
+            'layananList',
             'laporanTerbaru',
             'beritaTerbaru',
             'agendaTerdekat'

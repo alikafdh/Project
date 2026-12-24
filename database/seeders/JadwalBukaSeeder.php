@@ -8,29 +8,27 @@ use Illuminate\Database\Seeder;
 class JadwalBukaSeeder extends Seeder
 {
     /**
-     * Isi jadwal buka default puskesmas (Jadwal Pendaftaran dan UGD) secara idempoten.
+     * Daftar jadwal operasional default Puskesmas (Jadwal Pendaftaran dan UGD).
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public function run(): void
+    public static function defaultSchedules(): array
     {
-        if (JadwalBukaPuskesmas::count() > 0) {
-            return;
-        }
-
-        $schedules = [
+        return [
             [
                 'kategori'   => 'loket',
-                'hari'       => ['senin', 'selasa', 'rabu', 'kamis', 'sabtu'],
+                'hari'       => ['senin', 'selasa', 'rabu', 'kamis'],
                 'jam_buka'   => '07:30',
-                'jam_tutup'  => '11:30',
+                'jam_tutup'  => '11:00',
                 'is_24_jam'  => false,
                 'keterangan' => 'Pendaftaran Loket Rawat Jalan',
                 'urutan'     => 1,
             ],
             [
                 'kategori'   => 'loket',
-                'hari'       => ['jumat'],
+                'hari'       => ['jumat', 'sabtu'],
                 'jam_buka'   => '07:30',
-                'jam_tutup'  => '10:30',
+                'jam_tutup'  => '10:00',
                 'is_24_jam'  => false,
                 'keterangan' => 'Pendaftaran Loket Rawat Jalan',
                 'urutan'     => 2,
@@ -45,8 +43,18 @@ class JadwalBukaSeeder extends Seeder
                 'urutan'     => 3,
             ],
         ];
+    }
 
-        foreach ($schedules as $schedule) {
+    /**
+     * Isi jadwal buka default puskesmas (Jadwal Pendaftaran dan UGD) secara idempoten.
+     */
+    public function run(): void
+    {
+        if (JadwalBukaPuskesmas::count() > 0) {
+            return;
+        }
+
+        foreach (self::defaultSchedules() as $schedule) {
             JadwalBukaPuskesmas::create($schedule);
         }
     }

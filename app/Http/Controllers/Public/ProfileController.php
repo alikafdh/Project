@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\DesaBinaan;
 use App\Models\Pegawai;
 use App\Models\ProfilPuskesmas;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -37,6 +40,37 @@ class ProfileController extends Controller
         $pegawais = Pegawai::ordered()->with('klaster')->get();
 
         return view('public.profile.struktur', compact('profil', 'pegawais'));
+    }
+
+    /**
+     * Unduh foto bagan Struktur Organisasi & Tata Kerja (SOTK) saja.
+     */
+    public function downloadBagan(): StreamedResponse|BinaryFileResponse
+    {
+        $sotkPath = ProfilPuskesmas::first()?->strukt_organisasi;
+
+        if (empty($sotkPath)) {
+            abort(404, 'Foto bagan struktur organisasi belum tersedia.');
+        }
+
+        $extension = pathinfo($sotkPath, PATHINFO_EXTENSION) ?: 'png';
+        $filename = 'bagan-struktur-organisasi-puskesmas-cilimus.' . $extension;
+
+        if (Storage::disk('public')->exists($sotkPath)) {
+            return Storage::disk('public')->download($sotkPath, $filename);
+        }
+
+        $storagePublicPath = public_path('storage/' . $sotkPath);
+        if (file_exists($storagePublicPath)) {
+            return response()->download($storagePublicPath, $filename);
+        }
+
+        $directPublicPath = public_path($sotkPath);
+        if (file_exists($directPublicPath)) {
+            return response()->download($directPublicPath, $filename);
+        }
+
+        abort(404, 'File foto bagan struktur organisasi tidak ditemukan.');
     }
 
     /**

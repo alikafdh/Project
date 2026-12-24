@@ -32,9 +32,9 @@
             nextUrutan: {{ ($jadwalBukaList->max('urutan') ?? 0) + 1 }},
             form: {
                 kategori: 'loket',
-                hari: ['senin', 'selasa', 'rabu', 'kamis', 'sabtu'],
+                hari: ['senin', 'selasa', 'rabu', 'kamis'],
                 jam_buka: '07:30',
-                jam_tutup: '11:30',
+                jam_tutup: '11:00',
                 is_24_jam: false,
                 keterangan: '',
                 urutan: 1
@@ -44,9 +44,9 @@
                 this.formUrl = '{{ route('admin.layanan.jadwal-buka.store') }}';
                 this.form = {
                     kategori: 'loket',
-                    hari: ['senin', 'selasa', 'rabu', 'kamis', 'sabtu'],
+                    hari: ['senin', 'selasa', 'rabu', 'kamis'],
                     jam_buka: '07:30',
-                    jam_tutup: '11:30',
+                    jam_tutup: '11:00',
                     is_24_jam: false,
                     keterangan: '',
                     urutan: this.nextUrutan
@@ -60,7 +60,7 @@
                     kategori: jadwal.kategori || 'loket',
                     hari: Array.isArray(jadwal.hari) ? jadwal.hari : [],
                     jam_buka: jadwal.jam_buka || '07:30',
-                    jam_tutup: jadwal.jam_tutup || '11:30',
+                    jam_tutup: jadwal.jam_tutup || '11:00',
                     is_24_jam: Boolean(jadwal.is_24_jam),
                     keterangan: jadwal.keterangan || '',
                     urutan: jadwal.urutan ?? 1
@@ -97,12 +97,7 @@
                 </div>
             </div>
 
-            <button type="button"
-                    @click="openCreateModal()"
-                    class="h-10 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors self-start sm:self-auto flex-shrink-0">
-                <span class="material-symbols-outlined text-[18px]">add</span>
-                <span>Tambah Jadwal Buka</span>
-            </button>
+            <x-admin.btn-add @click="openCreateModal()" label="Tambah Jadwal Buka" class="self-start sm:self-auto" />
         </div>
 
         <div class="overflow-x-auto">
@@ -152,24 +147,16 @@
                             <td class="px-5 py-3.5 text-xs text-slate-500">{{ $jadwal->keterangan ?: '-' }}</td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button"
-                                            @click="openEditModal(@js([
+                                    <x-admin.btn-edit @click="openEditModal(@js([
                                                 'kategori'   => $jadwal->kategori,
                                                 'hari'       => $selectedDays,
                                                 'jam_buka'   => $jadwal->jam_buka ? substr($jadwal->jam_buka, 0, 5) : '07:30',
-                                                'jam_tutup'  => $jadwal->jam_tutup ? substr($jadwal->jam_tutup, 0, 5) : '11:30',
+                                                'jam_tutup'  => $jadwal->jam_tutup ? substr($jadwal->jam_tutup, 0, 5) : '11:00',
                                                 'is_24_jam'  => $jadwal->is_24_jam,
                                                 'keterangan' => $jadwal->keterangan,
                                                 'urutan'     => $jadwal->urutan,
-                                            ]), '{{ route('admin.layanan.jadwal-buka.update', $jadwal) }}')"
-                                            class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100">
-                                        Ubah
-                                    </button>
-                                    <button type="button"
-                                            @click="openDeleteModal('{{ route('admin.layanan.jadwal-buka.destroy', $jadwal) }}', @js($jadwal->kategoriLabel() . ' — ' . $jadwal->formatHariLabel()))"
-                                            class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 hover:bg-rose-50">
-                                        Hapus
-                                    </button>
+                                            ]), '{{ route('admin.layanan.jadwal-buka.update', $jadwal) }}')" />
+                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.layanan.jadwal-buka.destroy', $jadwal) }}', @js($jadwal->kategoriLabel() . ' — ' . $jadwal->formatHariLabel()))" />
                                 </div>
                             </td>
                         </tr>
@@ -339,10 +326,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('admin.layanan.create') }}" class="h-10 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors self-start sm:self-auto flex-shrink-0">
-                <span class="material-symbols-outlined text-[18px]">add</span>
-                <span>Tambah Poliklinik Baru</span>
-            </a>
+            <x-admin.btn-add :href="route('admin.layanan.create')" label="Tambah Poliklinik Baru" class="self-start sm:self-auto" />
         </div>
 
         <div class="overflow-x-auto">
@@ -380,17 +364,15 @@
                                     {{ ucfirst($layanan->status) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <a href="{{ route('admin.layanan.edit', $layanan) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100">
-                                    Ubah
-                                </a>
-                                <form action="{{ route('admin.layanan.destroy', $layanan) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus poliklinik ini?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 hover:bg-rose-50">
-                                        Hapus
-                                    </button>
-                                </form>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <x-admin.btn-edit :href="route('admin.layanan.edit', $layanan)" />
+                                    <form action="{{ route('admin.layanan.destroy', $layanan) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus poliklinik ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-admin.btn-delete type="submit" />
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

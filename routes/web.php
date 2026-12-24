@@ -33,6 +33,7 @@ Route::name('public.')->group(function () {
     Route::get('/profil', [PublicProfileController::class, 'index'])->name('profile.index');
     Route::get('/profil/visi-misi', [PublicProfileController::class, 'visiMisi'])->name('profile.visi-misi');
     Route::get('/profil/struktur', [PublicProfileController::class, 'strukturOrganisasi'])->name('profile.struktur');
+    Route::get('/profil/struktur/unduh-bagan', [PublicProfileController::class, 'downloadBagan'])->name('profile.struktur.download');
     Route::get('/profil/wilayah', [PublicProfileController::class, 'wilayahKerja'])->name('profile.wilayah');
     Route::get('/profil/fasilitas', [PublicProfileController::class, 'fasilitas'])->name('profile.fasilitas');
 

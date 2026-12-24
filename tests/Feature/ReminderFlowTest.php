@@ -361,4 +361,51 @@ class ReminderFlowTest extends TestCase
             ->assertViewHas('totalPending', 0)
             ->assertViewHas('totalSent', 1);
     }
+
+    public function test_reminder_log_displays_simple_gateway_description_instead_of_raw_json(): void
+    {
+        $reminder = Reminder::create([
+            'nama_pasien'    => 'Pasien Log Rapi',
+            'nomor_wa'       => '+6281234567890',
+            'klaster_id'     => $this->klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 15,
+            'jam_kirim'      => '08:00:00',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'aktif',
+        ]);
+
+        ReminderLog::create([
+            'reminder_id'    => $reminder->id,
+            'waktu_kirim'    => now(),
+            'pesan_terkirim' => 'Tes 1',
+            'status'         => 'berhasil',
+            'keterangan'     => '{"detail":"success! message in queue","id":[196464425],"status":true}',
+        ]);
+
+        ReminderLog::create([
+            'reminder_id'    => $reminder->id,
+            'waktu_kirim'    => now()->subMinute(),
+            'pesan_terkirim' => 'Tes 2',
+            'status'         => 'berhasil',
+            'keterangan'     => 'Uji Transmisi Manual: {"detail":"success! message in queue","quota":{"628":{"remaining":999}},"tar...',
+        ]);
+
+        ReminderLog::create([
+            'reminder_id'    => $reminder->id,
+            'waktu_kirim'    => now()->subMinutes(2),
+            'pesan_terkirim' => 'Tes 3',
+            'status'         => 'gagal',
+            'keterangan'     => '{"status":false,"reason":"invalid token"}',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reminders.logs'));
+
+        $response->assertOk();
+        $response->assertSee('Terkirim ke antrean WhatsApp');
+        $response->assertSee('Uji Manual: Terkirim ke antrean WhatsApp');
+        $response->assertSee('Token Fonnte tidak valid');
+        $response->assertDontSee('success! message in queue');
+        $response->assertDontSee('requestid');
+    }
 }

@@ -26,10 +26,6 @@
                 <span class="text-white font-semibold">Informasi &amp; Publikasi</span>
             </nav>
 
-            <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
-                Portal Transparansi &amp; Edukasi Kesehatan
-            </span>
-
             <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
                 Informasi &amp; Publikasi
             </h1>

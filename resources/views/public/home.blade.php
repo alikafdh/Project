@@ -48,18 +48,12 @@
                 bgImages: {{ \Illuminate\Support\Js::from($carouselUrls) }},
                 slides: [
                     {
-                        badge: 'Portal Layanan Publik Resmi Kabupaten Kuningan',
-                        tag: '01 Gedung Utama',
                         sub: 'Memberikan pelayanan kesehatan tingkat pertama yang bermutu, ramah, dan terjangkau bagi masyarakat Kecamatan Cilimus.'
                     },
                     {
-                        badge: 'Integrasi Layanan Primer (ILP) Kemenkes RI',
-                        tag: '02 Klaster Siklus Hidup',
                         sub: 'Pelayanan kesehatan terpadu lintas klaster mulai dari ibu dan anak, usia dewasa dan lansia, hingga pengendalian penyakit.'
                     },
                     {
-                        badge: 'Siaga Medis & Kegawatdaruratan 24 Jam',
-                        tag: '03 UGD & PONED 24 Jam',
                         sub: 'Tim dokter jaga, perawat, dan bidan siaga PONED siap melayani kegawatdaruratan dan persalinan sepanjang waktu.'
                     }
                 ],
@@ -111,11 +105,6 @@
         {{-- Konten Hero --}}
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 w-full py-20 pb-28 lg:py-24 lg:pb-32">
             <div class="max-w-3xl space-y-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-emerald-200 text-xs font-semibold uppercase tracking-wider">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span x-text="currentSlide.badge">Portal Layanan Publik Resmi Kabupaten Kuningan</span>
-                </div>
-
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
                     Selamat Datang di Portal Resmi
                     <span class="text-emerald-300 block mt-1">UPTD Puskesmas Cilimus</span>
@@ -154,14 +143,13 @@
 
                 {{-- Indikator Slide --}}
                 <div class="flex flex-wrap items-center justify-between gap-4 pt-4">
-                    <div class="flex items-center gap-2">
-                        <template x-for="(slide, index) in slides" :key="index">
+                    <div class="flex items-center gap-2.5" role="tablist" aria-label="Indikator slide carousel">
+                        <template x-for="(_, index) in Array.from({ length: totalSlides })" :key="index">
                             <button type="button"
                                     @click="activeSlide = index"
-                                    class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium transition-all"
-                                    :class="(activeSlide % slides.length) === index ? 'bg-emerald-400 text-[#003822] font-bold' : 'bg-white/10 text-emerald-100/80 hover:bg-white/20'">
-                                <span x-text="slide.tag"></span>
-                            </button>
+                                    :aria-label="'Pilih slide ' + (index + 1)"
+                                    class="w-2.5 h-2.5 rounded-full transition-all duration-300"
+                                    :class="activeSlide === index ? 'bg-emerald-400 scale-125' : 'bg-white/35 hover:bg-white/65'"></button>
                         </template>
                     </div>
                     <div class="flex sm:hidden items-center gap-2">
@@ -231,7 +219,7 @@
                 <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-sm">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-slate-600">Hotline UGD:</span>
-                        <span class="font-bold text-slate-900">{{ $profil->no_telepon ?? '(0232) 8611118' }}</span>
+                        <span class="font-bold text-slate-900">{{ $profil->no_telepon ?? '(0232) 614403' }}</span>
                     </div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-slate-600">Call Center Medis:</span>
@@ -266,7 +254,7 @@
     </section>
 
     {{-- ======================================================================= --}}
-    {{-- SEKSI 3: LAYANAN UNGGULAN (GRID 4 KOLOM)                                --}}
+    {{-- SEKSI 3: LAYANAN POLIKLINIK (GRID 4 KOLOM)                              --}}
     {{-- ======================================================================= --}}
     <section class="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -276,7 +264,7 @@
                     <span>Klaster &amp; Unit Pelayanan</span>
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                    Layanan Poliklinik Unggulan
+                    Layanan Poliklinik
                 </h2>
                 <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
                     Pelayanan kesehatan terintegrasi sesuai siklus hidup berdasarkan pedoman Integrasi Layanan Primer (ILP) Kementerian Kesehatan RI.
@@ -290,7 +278,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @forelse($layananUnggulan as $poli)
+            @forelse($layananList as $poli)
                 <article class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#2E7D32]/40 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
@@ -331,7 +319,7 @@
                 </article>
             @empty
                 <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
-                    Data layanan poliklinik unggulan belum tersedia.
+                    Data layanan poliklinik belum tersedia.
                 </div>
             @endforelse
         </div>
@@ -583,17 +571,6 @@
                             <p class="text-base font-bold text-slate-900">Kepala UPTD Puskesmas Cilimus</p>
                             <p class="text-sm text-slate-600">beserta Seluruh Staf Medis dan Paramedis Puskesmas Cilimus</p>
                         </div>
-                    </div>
-
-                    <div class="relative z-10 pt-6 mt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2E7D32] text-white text-xs font-bold">
-                            <span class="material-symbols-outlined text-[16px]">verified</span>
-                            <span>Akreditasi Paripurna Kemenkes RI</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E8F5E9] text-[#0D3813] text-xs font-semibold">
-                            <span class="material-symbols-outlined text-[16px]">shield</span>
-                            <span>Wilayah Bebas dari Korupsi (WBK)</span>
-                        </span>
                     </div>
                 </div>
             </div>

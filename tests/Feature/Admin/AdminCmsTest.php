@@ -211,7 +211,10 @@ class AdminCmsTest extends TestCase
             'Daftar Layanan &amp; Poliklinik',
             'Tambah Poliklinik Baru',
         ], false);
-        $indexResponse->assertSee('Senin – Kamis &amp; Sabtu', false);
+        $indexResponse->assertSee('Senin – Kamis', false);
+        $indexResponse->assertSee('07:30 – 11:00 WIB');
+        $indexResponse->assertSee('Jumat &amp; Sabtu', false);
+        $indexResponse->assertSee('07:30 – 10:00 WIB');
 
         $this->actingAs($this->petugas)
             ->from(route('admin.layanan.index'))
@@ -518,7 +521,8 @@ class AdminCmsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Manajemen Akun Pengelola CMS');
         $response->assertSee('Superadmin');
-        $response->assertSee('+ Tambah Akun Baru');
+        $response->assertSee('Tambah Akun Baru');
+        $response->assertDontSee('+ Tambah Akun Baru');
 
         // Create new user
         $createResponse = $this->actingAs($this->superadmin)->post('/admin/users', [
@@ -599,7 +603,9 @@ class AdminCmsTest extends TestCase
         $response->assertSee(route('admin.reminders.schedules'));
         $response->assertSee(route('admin.reminders.logs'));
         $response->assertSee(route('admin.saran.index'));
-        $response->assertSee('Sistem Normal');
+        $response->assertDontSee('Sistem Normal');
+        $response->assertDontSee('Sistem Online');
+        $response->assertDontSee('Standar ILP Kemenkes RI');
         $response->assertSee(route('admin.logout'));
         $response->assertSee('toggleSidebar()', false);
         $response->assertSee('data-admin-sidebar', false);
@@ -734,7 +740,8 @@ class AdminCmsTest extends TestCase
         $response = $this->actingAs($this->petugas)->get(route('admin.reminders.patients'));
         $response->assertStatus(200);
         $response->assertSee('Daftar Pasien Reminder WhatsApp');
-        $response->assertSee('+ Daftarkan Pasien Baru');
+        $response->assertSee('Tambah Pasien Baru');
+        $response->assertDontSee('+ Daftarkan Pasien Baru');
 
         $storeResponse = $this->actingAs($this->petugas)->post(route('admin.reminders.storePatient'), [
             'nama_pasien'    => 'Bapak Budi Santoso',
@@ -762,7 +769,7 @@ class AdminCmsTest extends TestCase
         $response = $this->actingAs($this->petugas)->get(route('admin.reminders.schedules'));
         $response->assertStatus(200);
         $response->assertSee('Jadwal & Template Reminder WhatsApp');
-        $response->assertSee('+ Buat Jadwal Baru');
+        $response->assertDontSee('+ Buat Jadwal Baru');
 
         $storeResponse = $this->actingAs($this->petugas)->post(route('admin.reminders.storeSchedule'), [
             'nama_pasien'      => 'Pasien TB 01',
@@ -847,5 +854,253 @@ class AdminCmsTest extends TestCase
         $pdfResponse = $this->actingAs($this->petugas)->get(route('admin.reminders.export.pdf'));
         $pdfResponse->assertStatus(200);
         $pdfResponse->assertSee('Laporan Rekapitulasi Riwayat Pengiriman Reminder WhatsApp');
+    }
+
+    public function test_admin_pages_render_consistent_tambah_edit_and_hapus_buttons(): void
+    {
+        $klaster = KlasterILP::create(['nama' => 'Klaster Uji', 'slug' => 'klaster-uji']);
+
+        Layanan::create([
+            'nama_poli'      => 'Poli Uji',
+            'slug'           => 'poli-uji',
+            'klaster_id'     => $klaster->id,
+            'jadwal_praktik' => 'Senin 08:00',
+            'status'         => 'aktif',
+        ]);
+
+        Post::create([
+            'judul'      => 'Post Uji Konsistensi',
+            'tipe'       => 'berita',
+            'status'     => 'published',
+            'isi'        => 'Konten uji',
+            'klaster_id' => $klaster->id,
+            'admin_id'   => $this->petugas->id,
+        ]);
+
+        Reminder::create([
+            'nama_pasien'    => 'Pasien Uji Tombol',
+            'nomor_wa'       => '+628123450001',
+            'klaster_id'     => $klaster->id,
+            'template_pesan' => 'Halo',
+            'status'         => 'aktif',
+        ]);
+
+        foreach ([
+            ['route' => 'admin.klaster.index', 'add' => 'Tambah Klaster Baru'],
+            ['route' => 'admin.layanan.index', 'add' => 'Tambah Poliklinik Baru'],
+            ['route' => 'admin.posts.index', 'add' => 'Tambah Konten Baru'],
+            ['route' => 'admin.reminders.patients', 'add' => 'Tambah Pasien Baru'],
+        ] as $page) {
+            $res = $this->actingAs($this->petugas)->get(route($page['route']));
+            $res->assertOk();
+            $res->assertSee($page['add']);
+            $res->assertSee('>Edit</span>', false);
+            $res->assertSee('>Hapus</span>', false);
+            $res->assertDontSee('>Ubah<', false);
+        }
+
+        $usersRes = $this->actingAs($this->superadmin)->get(route('admin.users.index'));
+        $usersRes->assertOk();
+        $usersRes->assertSee('Tambah Akun Baru');
+        $usersRes->assertSee('>Edit</span>', false);
+        $usersRes->assertSee('>Hapus</span>', false);
+    }
+
+    public function test_admin_pages_render_only_single_topbar_breadcrumb(): void
+    {
+        $routes = [
+            'admin.dashboard',
+            'admin.posts.index',
+            'admin.klaster.index',
+            'admin.layanan.index',
+            'admin.profil.edit',
+            'admin.pegawai.index',
+            'admin.carousel.index',
+            'admin.saran.index',
+            'admin.reminders.patients',
+            'admin.reminders.schedules',
+            'admin.reminders.logs',
+        ];
+
+        foreach ($routes as $routeName) {
+            $res = $this->actingAs($this->petugas)->get(route($routeName));
+            $res->assertOk();
+            $html = $res->getContent();
+            $this->assertSame(1, substr_count($html, 'aria-label="Breadcrumb"'), "Duplicate breadcrumb nav on {$routeName}");
+            $this->assertSame(1, substr_count($html, 'Admin Portal'), "Duplicate Admin Portal label on {$routeName}");
+        }
+
+        $carouselRes = $this->actingAs($this->petugas)->get(route('admin.carousel.index'));
+        $carouselRes->assertOk();
+        $carouselRes->assertSee('Kelola Carousel Beranda');
+
+        $usersRes = $this->actingAs($this->superadmin)->get(route('admin.users.index'));
+        $usersRes->assertOk();
+        $this->assertSame(1, substr_count($usersRes->getContent(), 'aria-label="Breadcrumb"'));
+        $this->assertSame(1, substr_count($usersRes->getContent(), 'Admin Portal'));
+    }
+
+    public function test_public_home_does_not_render_removed_hero_badge(): void
+    {
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertDontSee('currentSlide.badge', false);
+        $response->assertDontSee('Portal Layanan Publik Resmi Kabupaten Kuningan');
+        $response->assertDontSee('Integrasi Layanan Primer (ILP) Kemenkes RI');
+    }
+
+    public function test_public_pages_do_not_render_removed_accreditation_and_wbk_tags(): void
+    {
+        foreach ([
+            'public.home',
+            'public.profile.index',
+            'public.services.index',
+            'public.feedback.index',
+        ] as $routeName) {
+            $response = $this->get(route($routeName));
+            $response->assertOk();
+            $response->assertDontSee('Akreditasi Paripurna Kemenkes RI');
+            $response->assertDontSee('Wilayah Bebas dari Korupsi (WBK)');
+            $response->assertDontSee('Standar Akreditasi Paripurna');
+            $response->assertDontSee('Akreditasi Paripurna');
+        }
+    }
+
+    public function test_public_topbar_renders_official_instagram_and_facebook_links(): void
+    {
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertSee('https://www.instagram.com/_puskesmascilimus/', false);
+        $response->assertSee('https://web.facebook.com/puskesmas.cilimus.1', false);
+        $response->assertDontSee('YouTube Puskesmas Cilimus');
+    }
+
+    public function test_public_pages_do_not_double_escape_html_entities(): void
+    {
+        foreach ([
+            'public.home',
+            'public.profile.index',
+            'public.profile.visi-misi',
+            'public.profile.struktur',
+            'public.profile.wilayah',
+            'public.profile.fasilitas',
+            'public.services.index',
+            'public.services.alur',
+            'public.posts.index',
+            'public.feedback.index',
+        ] as $routeName) {
+            $response = $this->get(route($routeName));
+            $response->assertOk();
+            $response->assertDontSee('&amp;amp;', false);
+            $response->assertDontSee('&amp;quot;', false);
+            $response->assertDontSee('&amp;lt;', false);
+            $response->assertDontSee('&amp;gt;', false);
+        }
+
+        $this->get(route('public.profile.visi-misi'))
+            ->assertOk()
+            ->assertSee('Visi, Misi &amp; Tata Nilai', false)
+            ->assertDontSee('Visi, Misi &amp;amp; Tata Nilai', false);
+    }
+
+    public function test_public_profile_pages_do_not_render_removed_strategic_and_rpjmd_tags(): void
+    {
+        foreach ([
+            'public.profile.visi-misi',
+            'public.profile.struktur',
+            'public.profile.wilayah',
+            'public.profile.fasilitas',
+        ] as $routeName) {
+            $response = $this->get(route($routeName));
+            $response->assertOk();
+            $response->assertDontSee('Pedoman Strategis Organisasi');
+            $response->assertDontSee('Selaras RPJMD Daerah');
+            $response->assertDontSee('Transformasi Kemenkes RI');
+        }
+    }
+
+    public function test_public_banner_headers_do_not_render_removed_pill_tags(): void
+    {
+        $this->get(route('public.services.index'))
+            ->assertOk()
+            ->assertDontSee('Integrasi Pelayanan Primer (ILP)');
+
+        $this->get(route('public.posts.index'))
+            ->assertOk()
+            ->assertDontSee('Portal Transparansi');
+
+        $this->get(route('public.feedback.index'))
+            ->assertOk()
+            ->assertDontSee('Layanan Aspirasi')
+            ->assertDontSee('Responsif, Transparan');
+
+        $this->get(route('public.services.alur'))
+            ->assertOk()
+            ->assertDontSee('Standar Pelayanan Publik')
+            ->assertDontSee('Ramah, Cepat');
+    }
+
+    public function test_public_pages_display_updated_hotline_number(): void
+    {
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('(0232) 614403')
+            ->assertDontSee('(0232) 8611118');
+
+        $this->get(route('public.feedback.index'))
+            ->assertOk()
+            ->assertSee('(0232) 614403')
+            ->assertDontSee('(0232) 8611118');
+    }
+
+    public function test_public_home_displays_layanan_poliklinik_without_unggulan_label_max_4(): void
+    {
+        $klaster = KlasterILP::create(['nama' => 'Klaster Poli Uji', 'slug' => 'klaster-poli-uji']);
+
+        for ($i = 1; $i <= 5; $i++) {
+            Layanan::create([
+                'nama_poli'      => "Poli Uji {$i}",
+                'slug'           => "poli-uji-{$i}",
+                'klaster_id'     => $klaster->id,
+                'jadwal_praktik' => 'Senin–Kamis | 07:30–11:00 WIB',
+                'status'         => 'aktif',
+            ]);
+        }
+
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertSee('Layanan Poliklinik');
+        $response->assertDontSee('Layanan Poliklinik Unggulan');
+        $response->assertDontSee('Unggulan');
+        $response->assertViewHas('layananList', fn ($items): bool => $items->count() === 4);
+    }
+
+    public function test_public_home_uses_dot_indicators_instead_of_text_tags_for_carousel(): void
+    {
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertDontSee('slide.tag', false);
+        $response->assertDontSee('01 Gedung Utama');
+        $response->assertDontSee('02 Klaster Siklus Hidup');
+        $response->assertDontSee('03 UGD & PONED 24 Jam');
+        $response->assertSee('aria-label="Indikator slide carousel"', false);
+        $response->assertSee('w-2.5 h-2.5 rounded-full', false);
+    }
+
+    public function test_public_contact_cards_do_not_render_emojis(): void
+    {
+        $response = $this->get(route('public.feedback.index'));
+
+        $response->assertOk();
+        $response->assertSee('Alamat Lengkap');
+        $response->assertSee('Telepon &amp; WhatsApp', false);
+        $response->assertSee('Email &amp; Jam Kerja Loket', false);
+        $response->assertDontSee('📍');
+        $response->assertDontSee('📞');
+        $response->assertDontSee('📧');
     }
 }

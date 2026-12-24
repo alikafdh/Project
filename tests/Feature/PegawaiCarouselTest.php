@@ -401,4 +401,40 @@ class PegawaiCarouselTest extends TestCase
             ->assertStatus(200)
             ->assertSee($expectedEmbed, false);
     }
+
+    public function test_public_struktur_download_button_only_downloads_bagan_photo(): void
+    {
+        Storage::fake('public');
+
+        ProfilPuskesmas::create([
+            'visi' => 'Visi Puskesmas',
+            'misi' => ['Misi 1'],
+        ]);
+
+        // Without bagan photo uploaded: no window.print() and download endpoint returns 404
+        $emptyView = $this->get(route('public.profile.struktur'));
+        $emptyView->assertOk();
+        $emptyView->assertDontSee('window.print()', false);
+        $emptyView->assertDontSee(route('public.profile.struktur.download'));
+
+        $this->get(route('public.profile.struktur.download'))->assertNotFound();
+
+        // Upload bagan photo through admin endpoint
+        $baganFile = UploadedFile::fake()->image('bagan-resmi.png', 1200, 800);
+        $this->actingAs($this->admin)
+            ->put(route('admin.pegawai.bagan.update'), [
+                'strukt_organisasi' => $baganFile,
+            ])
+            ->assertRedirect(route('admin.pegawai.index'));
+
+        $publicView = $this->get(route('public.profile.struktur'));
+        $publicView->assertOk();
+        $publicView->assertDontSee('window.print()', false);
+        $publicView->assertSee(route('public.profile.struktur.download'));
+        $publicView->assertSee('Unduh Foto Bagan');
+
+        $downloadResponse = $this->get(route('public.profile.struktur.download'));
+        $downloadResponse->assertOk();
+        $downloadResponse->assertHeader('content-disposition', 'attachment; filename=bagan-struktur-organisasi-puskesmas-cilimus.png');
+    }
 }

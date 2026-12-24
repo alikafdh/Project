@@ -74,9 +74,9 @@
 
     <x-public.profile-tabs
         active="fasilitas"
-        title="Fasilitas &amp; Sarana Prasarana"
+        title="Fasilitas & Sarana Prasarana"
         subtitle="Dukungan ruang pelayanan klinis, peralatan diagnostik medis, serta fasilitas penunjang ramah pasien di UPTD Puskesmas Cilimus."
-        breadcrumb="Fasilitas &amp; Sarana"
+        breadcrumb="Fasilitas & Sarana"
     />
 
     <section class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ tab: 'semua' }">

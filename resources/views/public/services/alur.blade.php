@@ -20,15 +20,6 @@
                 <span class="text-white font-semibold">Alur Pelayanan Pasien</span>
             </nav>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
-                    Standar Pelayanan Publik
-                </span>
-                <span class="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 text-xs font-semibold">
-                    Ramah, Cepat &amp; Transparan
-                </span>
-            </div>
-
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
                 Alur Pelayanan Pasien Puskesmas Cilimus
             </h2>

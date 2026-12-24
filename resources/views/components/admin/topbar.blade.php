@@ -14,9 +14,13 @@
         $breadcrumbTitle = 'Kelola Layanan / Poli';
     } elseif (str_starts_with($currentRoute, 'admin.profil')) {
         $breadcrumbTitle = 'Kelola Profil Puskesmas';
+    } elseif (str_starts_with($currentRoute, 'admin.pegawai')) {
+        $breadcrumbTitle = 'Kelola Pegawai & SOTK';
+    } elseif (str_starts_with($currentRoute, 'admin.carousel')) {
+        $breadcrumbTitle = 'Kelola Carousel Beranda';
     } elseif (str_starts_with($currentRoute, 'admin.reminders')) {
         $breadcrumbTitle = 'Reminder WhatsApp';
-    } elseif (str_starts_with($currentRoute, 'admin.saran')) {
+    } elseif (str_starts_with($currentRoute, 'admin.saran') || str_starts_with($currentRoute, 'admin.feedback')) {
         $breadcrumbTitle = 'Kotak Saran';
     } elseif (str_starts_with($currentRoute, 'admin.users')) {
         $breadcrumbTitle = 'Kelola Akun';
@@ -46,7 +50,7 @@
 
         <!-- Breadcrumb Navigasi Dinamis -->
         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-medium text-xs sm:text-sm text-slate-500 min-w-0">
-            <span class="hidden sm:inline whitespace-nowrap">Admin Portal</span>
+            <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline whitespace-nowrap hover:text-slate-800 transition-colors">Admin Portal</a>
             <span class="material-symbols-outlined text-[16px] text-slate-400 hidden sm:inline flex-shrink-0">chevron_right</span>
             <span class="text-slate-600 hidden lg:inline whitespace-nowrap">UPTD Puskesmas Cilimus</span>
             <span class="material-symbols-outlined text-[16px] text-slate-400 hidden lg:inline flex-shrink-0">chevron_right</span>
@@ -54,14 +58,8 @@
         </nav>
     </div>
 
-    <!-- Sisi Kanan: Status Indikator Sistem, Lonceng Notifikasi, Avatar Admin -->
+    <!-- Sisi Kanan: Lonceng Notifikasi, Avatar Admin -->
     <div class="flex items-center gap-2.5 sm:gap-4 flex-shrink-0">
-        <!-- Status Indikator Sistem -->
-        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Sistem Normal</span>
-        </div>
-
         <!-- Lonceng Notifikasi Saran Masuk -->
         <a href="{{ route('admin.saran.index') }}" 
            aria-label="Notifikasi Saran Baru" 

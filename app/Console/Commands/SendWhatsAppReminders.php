@@ -90,16 +90,18 @@ class SendWhatsAppReminders extends Command
             $result = $gateway->sendMessage($reminder->nomor_wa, $pesan);
 
             $isSuccess = (bool) ($result['success'] ?? false);
-            $keterangan = is_array($result['response'] ?? null)
-                ? json_encode($result['response'])
-                : ($result['response'] ?? 'Respon gateway tidak diketahui');
+            $keterangan = ReminderLog::summarizeGatewayResponse(
+                $result['response'] ?? null,
+                $isSuccess,
+                'Respon gateway tidak diketahui'
+            );
 
             ReminderLog::create([
                 'reminder_id'    => $reminder->id,
                 'waktu_kirim'    => now(),
                 'pesan_terkirim' => $pesan,
                 'status'         => $isSuccess ? 'berhasil' : 'gagal',
-                'keterangan'     => mb_strimwidth((string) $keterangan, 0, 250, '...'),
+                'keterangan'     => $keterangan,
             ]);
 
             if ($isSuccess) {

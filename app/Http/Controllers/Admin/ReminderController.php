@@ -146,13 +146,11 @@ class ReminderController extends Controller
     }
 
     /**
-     * Format respon gateway agar aman disimpan ke kolom keterangan (max 255).
+     * Format respon gateway agar ringkas dan aman disimpan ke kolom keterangan.
      */
-    private function formatGatewayResponse(mixed $response, string $fallback): string
+    private function formatGatewayResponse(mixed $response, string $fallback, bool $isSuccess = false): string
     {
-        $text = is_array($response) ? json_encode($response) : (string) ($response ?? $fallback);
-
-        return mb_strimwidth((string) $text, 0, 220, '...');
+        return ReminderLog::summarizeGatewayResponse($response, $isSuccess, $fallback);
     }
 
     /**
@@ -381,7 +379,7 @@ class ReminderController extends Controller
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
         $isSuccess = (bool) ($result['success'] ?? false);
-        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Uji coba transmisi selesai');
+        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Uji coba transmisi selesai', $isSuccess);
 
         if ($reminder) {
             ReminderLog::create([
@@ -464,7 +462,7 @@ class ReminderController extends Controller
 
         $result = $gateway->sendMessage($targetPhone, $pesan);
         $isSuccess = (bool) ($result['success'] ?? false);
-        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Pengiriman ulang berhasil');
+        $keterangan = $this->formatGatewayResponse($result['response'] ?? null, 'Pengiriman ulang berhasil', $isSuccess);
 
         $log->update([
             'waktu_kirim' => now(),
@@ -490,7 +488,7 @@ class ReminderController extends Controller
 
         foreach ($logs as $log) {
             $pesanClean = str_replace(["\r", "\n", '"'], ['', ' ', '""'], $log->pesan_terkirim ?? '');
-            $keteranganClean = str_replace(["\r", "\n", '"'], ['', ' ', '""'], $log->keterangan ?? '');
+            $keteranganClean = str_replace(["\r", "\n", '"'], ['', ' ', '""'], $log->formattedKeterangan());
 
             $csv .= sprintf(
                 "%d,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"\n",

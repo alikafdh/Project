@@ -56,9 +56,7 @@
                     <form action="{{ route('admin.saran.destroy', $saran) }}" method="POST" onsubmit="return confirm('Hapus saran ini?');">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-800">
-                            Hapus Saran Permanen
-                        </button>
+                        <x-admin.btn-delete type="submit" label="Hapus Saran Permanen" />
                     </form>
 
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm shadow-emerald-700/30">

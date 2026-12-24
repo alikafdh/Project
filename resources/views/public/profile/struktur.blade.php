@@ -1,6 +1,7 @@
 @php
     $sotkPath = $profil->strukt_organisasi ?? null;
-    $hasStorageSotk = ! empty($sotkPath) && file_exists(public_path('storage/' . $sotkPath));
+    $hasStorageSotk = ! empty($sotkPath)
+        && (\Illuminate\Support\Facades\Storage::disk('public')->exists($sotkPath) || file_exists(public_path('storage/' . $sotkPath)));
     $hasDirectSotk = ! empty($sotkPath) && file_exists(public_path($sotkPath));
     $sotkImgUrl = $hasStorageSotk
         ? asset('storage/' . $sotkPath)
@@ -67,12 +68,14 @@
                     </button>
                 </div>
 
-                <button type="button"
-                        onclick="window.print()"
-                        class="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-                    <span>Unduh Bagan Lengkap (PDF)</span>
-                </button>
+                @if($sotkImgUrl)
+                    <a href="{{ route('public.profile.struktur.download') }}"
+                       download
+                       class="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">download</span>
+                        <span>Unduh Foto Bagan</span>
+                    </a>
+                @endif
             </div>
         </div>
 

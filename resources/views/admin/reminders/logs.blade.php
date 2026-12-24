@@ -25,13 +25,6 @@
 
         <!-- Header Section -->
         <div class="space-y-1">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span>Admin Portal</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span>Kelola Reminder WhatsApp</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Log Transmisi</span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Riwayat Pengiriman Reminder WhatsApp</h1>
             <p class="text-sm text-slate-500 max-w-3xl leading-relaxed">
                 Log pemantauan transmisi notifikasi jadwal kontrol, posyandu balita, dan kepatuhan obat pasien secara real-time via WhatsApp API Gateway Puskesmas Cilimus.
@@ -200,8 +193,8 @@
                                     @endif
                                 </td>
 
-                                <td class="py-4 px-4 text-xs font-mono {{ $log->status === 'gagal' ? 'text-rose-700 font-semibold' : 'text-slate-500' }} max-w-xs truncate">
-                                    {{ $log->keterangan ?? '-' }}
+                                <td class="py-4 px-4 text-xs {{ $log->status === 'gagal' ? 'text-rose-700 font-semibold' : 'text-slate-600' }} max-w-xs" title="{{ $log->formattedKeterangan() }}">
+                                    {{ $log->formattedKeterangan() }}
                                 </td>
 
                                 <td class="py-4 px-4 text-right whitespace-nowrap">

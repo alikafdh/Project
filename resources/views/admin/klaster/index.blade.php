@@ -7,10 +7,7 @@
             <h1 class="text-xl font-bold text-slate-800">Master Data Klaster ILP</h1>
             <p class="text-sm text-slate-500">Strukturisasi 5 Klaster Siklus Hidup Standar Kemenkes RI</p>
         </div>
-        <a href="{{ route('admin.klaster.create') }}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm shadow-emerald-700/30 transition-all">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            Tambah Klaster Baru
-        </a>
+        <x-admin.btn-add :href="route('admin.klaster.create')" label="Tambah Klaster Baru" class="self-start sm:self-auto" />
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -51,17 +48,15 @@
                                     {{ $klaster->reminders_count }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <a href="{{ route('admin.klaster.edit', $klaster) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100">
-                                    Ubah
-                                </a>
-                                <form action="{{ route('admin.klaster.destroy', $klaster) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus klaster ini?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 hover:bg-rose-50">
-                                        Hapus
-                                    </button>
-                                </form>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <x-admin.btn-edit :href="route('admin.klaster.edit', $klaster)" />
+                                    <form action="{{ route('admin.klaster.destroy', $klaster) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus klaster ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-admin.btn-delete type="submit" />
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

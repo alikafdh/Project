@@ -20,29 +20,16 @@
             this.editModalOpen = true;
         }
     }">
-        <!-- Top Breadcrumb & Page Header -->
-        <div class="space-y-1">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span>Admin Portal</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span>Pengaturan Sistem</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Kelola Akun Petugas</span>
-            </div>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+        <!-- Page Header -->
+        <div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Manajemen Akun Pengelola CMS</h1>
                     <p class="text-sm text-slate-500 max-w-3xl leading-relaxed mt-0.5">
                         Kelola data staf medis, administrator, dan humas yang memiliki otorisasi akses ke backoffice UPTD Puskesmas Cilimus.
                     </p>
                 </div>
-                <button type="button" 
-                        @click="openCreateModal()" 
-                        class="h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all hover:opacity-95 self-start sm:self-auto" 
-                        style="background-color: #2E7D32;">
-                    <span class="material-symbols-outlined text-[18px]">person_add</span>
-                    <span>+ Tambah Akun Baru</span>
-                </button>
+                <x-admin.btn-add @click="openCreateModal()" label="Tambah Akun Baru" class="self-start sm:self-auto" />
             </div>
         </div>
 
@@ -223,34 +210,27 @@
                                 </td>
 
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1">
+                                    <div class="inline-flex items-center gap-1.5">
                                         <!-- Tombol Edit Modal -->
-                                        <button type="button" 
-                                                @click="openEditModal({
+                                        <x-admin.btn-edit @click="openEditModal({
                                                     id: {{ $u->id }},
                                                     nama_lengkap: '{{ addslashes($u->nama_lengkap) }}',
                                                     username: '{{ addslashes($u->username) }}',
                                                     email: '{{ addslashes($u->email) }}',
                                                     peran: '{{ $u->peran }}',
                                                     status: '{{ $u->status }}'
-                                                }, '{{ route('admin.users.update', $u) }}')"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors"
-                                                title="Edit Akun Petugas">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
+                                                }, '{{ route('admin.users.update', $u) }}')" />
 
                                         <!-- Tombol Hapus (Cegah Hapus Akun Sendiri) -->
                                         @if($u->id !== auth()->id())
                                             <form action="{{ route('admin.users.destroy', $u) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengelola ini?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus Akun">
-                                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                                </button>
+                                                <x-admin.btn-delete type="submit" />
                                             </form>
                                         @else
-                                            <span class="p-2 text-slate-300 cursor-not-allowed" title="Anda tidak dapat menghapus akun Anda sendiri">
-                                                <span class="material-symbols-outlined text-[18px]">lock</span>
+                                            <span class="h-8 px-2.5 inline-flex items-center text-slate-300 cursor-not-allowed" title="Anda tidak dapat menghapus akun Anda sendiri">
+                                                <span class="material-symbols-outlined text-[16px]">lock</span>
                                             </span>
                                         @endif
                                     </div>

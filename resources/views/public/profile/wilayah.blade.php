@@ -10,7 +10,7 @@
 
     <x-public.profile-tabs
         active="wilayah"
-        title="Wilayah Kerja &amp; Demografi Sasaran"
+        title="Wilayah Kerja & Demografi Sasaran"
         subtitle="Cakupan geografis, distribusi penduduk sasaran, jaringan posyandu aktif, dan {{ $jumlahDesa }} desa binaan UPTD Puskesmas Cilimus."
         breadcrumb="Wilayah Kerja"
     />

@@ -24,25 +24,13 @@
         <!-- Header & Breadcrumb -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
-                    <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-800">Admin Portal</a>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span>UPTD Puskesmas Cilimus</span>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span class="text-[#2E7D32] font-semibold">Kelola Pegawai &amp; SOTK</span>
-                </div>
                 <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Kelola Pegawai &amp; Struktur Organisasi</h1>
                 <p class="text-sm text-slate-500 max-w-2xl leading-relaxed">
                     Manajemen data pejabat struktural, penanggung jawab klaster ILP, dan tenaga koordinator yang tampil pada halaman Struktur Organisasi publik.
                 </p>
             </div>
             <div class="flex items-center gap-3 self-start lg:self-auto flex-shrink-0">
-                <a href="{{ route('admin.pegawai.create') }}"
-                   class="h-11 px-5 rounded-xl text-white text-sm font-bold flex items-center gap-2 shadow-sm transition-all hover:opacity-95 whitespace-nowrap"
-                   style="background-color: #2E7D32;">
-                    <span class="material-symbols-outlined text-[20px]">person_add</span>
-                    <span>Tambah Pegawai</span>
-                </a>
+                <x-admin.btn-add :href="route('admin.pegawai.create')" label="Tambah Pegawai" />
             </div>
         </div>
 
@@ -109,10 +97,7 @@
                     <form action="{{ route('admin.pegawai.bagan.destroy') }}" method="POST" onsubmit="return confirm('Hapus gambar bagan SOTK ini?');" class="flex-shrink-0">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="h-9 px-3 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5 transition-colors">
-                            <span class="material-symbols-outlined text-[16px]">delete</span>
-                            <span>Hapus Bagan</span>
-                        </button>
+                        <x-admin.btn-delete type="submit" label="Hapus Bagan" />
                     </form>
                 @endif
             </div>
@@ -307,18 +292,9 @@
                                     </span>
                                 </td>
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1">
-                                        <a href="{{ route('admin.pegawai.edit', $pegawai) }}"
-                                           class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors"
-                                           title="Edit Data Pegawai">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </a>
-                                        <button type="button"
-                                                @click="openDeleteModal('{{ route('admin.pegawai.destroy', $pegawai) }}', '{{ addslashes($pegawai->nama_lengkap) }}')"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                title="Hapus Data Pegawai">
-                                            <span class="material-symbols-outlined text-[18px]">delete</span>
-                                        </button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <x-admin.btn-edit :href="route('admin.pegawai.edit', $pegawai)" />
+                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.pegawai.destroy', $pegawai) }}', '{{ addslashes($pegawai->nama_lengkap) }}')" />
                                     </div>
                                 </td>
                             </tr>

@@ -21,16 +21,9 @@
             return 'https://wa.me/' + phone + '?text=' + text;
         }
     }">
-        <!-- Top Breadcrumb & Page Header -->
-        <div class="space-y-1">
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span>Admin Portal</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span>Layanan Publik</span>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Kotak Saran</span>
-            </div>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+        <!-- Page Header -->
+        <div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Kotak Masuk Kritik &amp; Saran Masyarakat</h1>
                     <p class="text-sm text-slate-500 max-w-3xl leading-relaxed mt-0.5">
@@ -281,7 +274,7 @@
 
                                 <!-- 8. Aksi -->
                                 <td class="py-4 px-4 text-right whitespace-nowrap" @click.stop>
-                                    <div class="inline-flex items-center gap-1">
+                                    <div class="inline-flex items-center gap-1.5">
                                         <button type="button" 
                                                 @click="openDetail({
                                                     id: {{ $item->id }},
@@ -297,17 +290,16 @@
                                                     read_url: '{{ route('admin.saran.read', $item) }}',
                                                     destroy_url: '{{ route('admin.saran.destroy', $item) }}'
                                                 })"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors"
+                                                class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-[#2E7D32] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                                                 title="Baca Rincian Masukan">
-                                            <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                            <span>Lihat</span>
                                         </button>
 
                                         <form action="{{ route('admin.saran.destroy', $item) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus pesan masukan warga ini?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus Saran">
-                                                <span class="material-symbols-outlined text-[18px]">delete</span>
-                                            </button>
+                                            <x-admin.btn-delete type="submit" />
                                         </form>
                                     </div>
                                 </td>

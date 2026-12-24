@@ -55,16 +55,9 @@
             }
         </style>
 
-        <!-- Top Breadcrumb & Title Section -->
-        <div class="mb-6 space-y-1">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-800">Admin Portal</a>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <a href="{{ route('admin.posts.index') }}" class="hover:text-slate-800">Kelola Informasi</a>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Tambah Konten Baru</span>
-            </div>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+        <!-- Top Title Section -->
+        <div class="mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Tambah Konten Baru</h1>
                     <p class="text-sm text-slate-500 mt-0.5">

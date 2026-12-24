@@ -12,25 +12,13 @@
         <!-- Header & Breadcrumb -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
-                    <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-800">Admin Portal</a>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span>UPTD Puskesmas Cilimus</span>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span class="text-[#2E7D32] font-semibold">Kelola Carousel</span>
-                </div>
                 <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Kelola Banner Carousel Beranda</h1>
                 <p class="text-sm text-slate-500 max-w-2xl leading-relaxed">
                     Kelola gambar latar slide pada seksi Hero halaman Beranda publik sesuai urutan tampil dan status keaktifan.
                 </p>
             </div>
             <div class="flex items-center gap-3 self-start lg:self-auto flex-shrink-0">
-                <a href="{{ route('admin.carousel.create') }}"
-                   class="h-11 px-5 rounded-xl text-white text-sm font-bold flex items-center gap-2 shadow-sm transition-all hover:opacity-95 whitespace-nowrap"
-                   style="background-color: #2E7D32;">
-                    <span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
-                    <span>Tambah Banner</span>
-                </a>
+                <x-admin.btn-add :href="route('admin.carousel.create')" label="Tambah Banner" />
             </div>
         </div>
 
@@ -147,18 +135,9 @@
                                     @endif
                                 </td>
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1">
-                                        <a href="{{ route('admin.carousel.edit', $carousel) }}"
-                                           class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors"
-                                           title="Edit Banner">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </a>
-                                        <button type="button"
-                                                @click="openDeleteModal('{{ route('admin.carousel.destroy', $carousel) }}', 'Slide #{{ $carousel->urutan }} ({{ addslashes(basename($carousel->gambar)) }})')"
-                                                class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                title="Hapus Banner">
-                                            <span class="material-symbols-outlined text-[18px]">delete</span>
-                                        </button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <x-admin.btn-edit :href="route('admin.carousel.edit', $carousel)" />
+                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.carousel.destroy', $carousel) }}', 'Slide #{{ $carousel->urutan }} ({{ addslashes(basename($carousel->gambar)) }})')" />
                                     </div>
                                 </td>
                             </tr>

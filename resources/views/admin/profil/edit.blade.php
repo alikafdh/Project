@@ -180,12 +180,7 @@
                 </div>
             </div>
 
-            <button type="button"
-                    @click="createModalOpen = true"
-                    class="h-10 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-sm transition-all self-start lg:self-auto flex-shrink-0">
-                <span class="material-symbols-outlined text-[18px]">add</span>
-                <span>Tambah Desa Binaan</span>
-            </button>
+            <x-admin.btn-add @click="createModalOpen = true" label="Tambah Desa Binaan" class="self-start lg:self-auto" />
         </div>
 
         <div class="overflow-x-auto">
@@ -222,8 +217,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button"
-                                            @click="openEditModal(@js([
+                                    <x-admin.btn-edit @click="openEditModal(@js([
                                                 'nama_desa'         => $desa->nama_desa,
                                                 'estimasi_penduduk' => $desa->estimasi_penduduk,
                                                 'posyandu_aktif'    => $desa->posyandu_aktif,
@@ -231,17 +225,8 @@
                                                 'bidan_pembina'     => $desa->bidan_pembina,
                                                 'status'            => $desa->status,
                                                 'urutan'            => $desa->urutan,
-                                            ]), '{{ route('admin.desa-binaan.update', $desa) }}')"
-                                            class="h-8 px-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#2E7D32] hover:border-emerald-200 inline-flex items-center gap-1 transition-colors">
-                                        <span class="material-symbols-outlined text-[15px]">edit</span>
-                                        <span>Edit</span>
-                                    </button>
-                                    <button type="button"
-                                            @click="openDeleteModal('{{ route('admin.desa-binaan.destroy', $desa) }}', @js($desa->nama_desa))"
-                                            class="h-8 px-2.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1 transition-colors">
-                                        <span class="material-symbols-outlined text-[15px]">delete</span>
-                                        <span>Hapus</span>
-                                    </button>
+                                            ]), '{{ route('admin.desa-binaan.update', $desa) }}')" />
+                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.desa-binaan.destroy', $desa) }}', @js($desa->nama_desa))" />
                                 </div>
                             </td>
                         </tr>

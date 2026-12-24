@@ -18,23 +18,13 @@
         <!-- Top Breadcrumb & Title Section -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
-                    <span>Admin Portal</span>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span>UPTD Puskesmas Cilimus</span>
-                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                    <span class="text-[#2E7D32] font-semibold">Kelola Informasi</span>
-                </div>
                 <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Kelola Informasi &amp; Konten Publikasi</h1>
                 <p class="text-sm text-slate-500 max-w-2xl leading-relaxed">
                     Manajemen dan kurasi publikasi laporan program kerja, edukasi kesehatan masyarakat, serta agenda posyandu terintegrasi di wilayah kerja Kecamatan Cilimus.
                 </p>
             </div>
             <div class="flex items-center gap-3 self-start lg:self-auto flex-shrink-0">
-                <a href="{{ route('admin.posts.create') }}" class="h-11 px-5 rounded-xl text-white text-sm font-bold flex items-center gap-2 shadow-sm transition-all hover:opacity-95 whitespace-nowrap flex-shrink-0" style="background-color: #2E7D32;">
-                    <span class="material-symbols-outlined text-[20px]">add_circle</span>
-                    <span>+ Tambah Konten Baru</span>
-                </a>
+                <x-admin.btn-add :href="route('admin.posts.create')" label="Tambah Konten Baru" />
             </div>
         </div>
 
@@ -160,7 +150,7 @@
                             <th class="py-4 px-3 whitespace-nowrap">Klaster Layanan</th>
                             <th class="py-4 px-3 text-center whitespace-nowrap">Status</th>
                             <th class="py-4 px-4 whitespace-nowrap">Tanggal Dibuat</th>
-                            <th class="py-4 px-4 text-right whitespace-nowrap sticky right-0 z-20 bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] w-[124px]">
+                            <th class="py-4 px-4 text-right whitespace-nowrap sticky right-0 z-20 bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                                 Aksi
                             </th>
                         </tr>
@@ -265,7 +255,7 @@
 
                                 <!-- Kolom Aksi STICKY RIGHT -->
                                 <td class="py-4 px-4 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
-                                    <div class="inline-flex items-center gap-1 justify-end">
+                                    <div class="inline-flex items-center gap-1.5 justify-end">
                                         <!-- Tombol Pratinjau (lihat di publik / modal ringkas) -->
                                         <button type="button" 
                                             @click="openPreview({
@@ -277,25 +267,17 @@
                                                 thumbnail: '{{ $post->foto_thumbnail ? asset('storage/' . $post->foto_thumbnail) : '' }}',
                                                 isi: '{{ addslashes(strip_tags($post->isi)) }}'
                                             })"
-                                            class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors" 
+                                            class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-[#2E7D32] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                                             title="Pratinjau Konten">
-                                            <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                            <span>Lihat</span>
                                         </button>
 
                                         <!-- Tombol Edit -->
-                                        <a href="{{ route('admin.posts.edit', $post) }}" 
-                                            class="p-2 rounded-lg text-slate-500 hover:text-[#2E7D32] hover:bg-emerald-50 transition-colors" 
-                                            title="Edit Postingan">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </a>
+                                        <x-admin.btn-edit :href="route('admin.posts.edit', $post)" />
 
                                         <!-- Tombol Hapus (Modal Konfirmasi) -->
-                                        <button type="button" 
-                                            @click="openDeleteModal('{{ route('admin.posts.destroy', $post) }}', '{{ addslashes($post->judul) }}')"
-                                            class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" 
-                                            title="Hapus Postingan">
-                                            <span class="material-symbols-outlined text-[18px]">delete</span>
-                                        </button>
+                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.posts.destroy', $post) }}', '{{ addslashes($post->judul) }}')" />
                                     </div>
                                 </td>
                             </tr>

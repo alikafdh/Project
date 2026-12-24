@@ -54,9 +54,9 @@
 
     <x-public.profile-tabs
         active="visi-misi"
-        title="Visi, Misi &amp; Tata Nilai"
+        title="Visi, Misi & Tata Nilai"
         subtitle="Landasan filosofis, komitmen pelayanan prima, dan budaya kerja aparatur UPTD Puskesmas Cilimus dalam mewujudkan masyarakat sehat dan mandiri."
-        breadcrumb="Visi, Misi &amp; Nilai"
+        breadcrumb="Visi, Misi & Nilai"
     />
 
     {{-- ======================================================================= --}}
@@ -79,23 +79,6 @@
                 </blockquote>
 
                 <div class="w-20 h-1 bg-[#2E7D32] mx-auto rounded-full"></div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-left">
-                    <div class="bg-white/80 backdrop-blur-xs rounded-xl p-4 border border-emerald-200/70 flex items-start gap-3">
-                        <span class="material-symbols-outlined text-[#2E7D32] text-[22px] mt-0.5">account_balance</span>
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Selaras RPJMD Daerah</p>
-                            <p class="text-xs sm:text-sm text-emerald-900/80 mt-0.5">Mendukung pencapaian pilar kesehatan Pemerintah Kabupaten Kuningan.</p>
-                        </div>
-                    </div>
-                    <div class="bg-white/80 backdrop-blur-xs rounded-xl p-4 border border-emerald-200/70 flex items-start gap-3">
-                        <span class="material-symbols-outlined text-[#2E7D32] text-[22px] mt-0.5">hub</span>
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Transformasi Kemenkes RI</p>
-                            <p class="text-xs sm:text-sm text-emerald-900/80 mt-0.5">Mengimplementasikan Integrasi Layanan Primer (ILP) berbasis siklus hidup.</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>

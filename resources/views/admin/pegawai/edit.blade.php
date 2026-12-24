@@ -12,16 +12,9 @@
             }
         }
     }">
-        <!-- Breadcrumb & Header -->
-        <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-800">Admin Portal</a>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <a href="{{ route('admin.pegawai.index') }}" class="hover:text-slate-800">Kelola Pegawai &amp; SOTK</a>
-                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
-                <span class="text-[#2E7D32] font-semibold">Edit Pegawai</span>
-            </div>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+        <!-- Header -->
+        <div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Ubah Data Pegawai / Pejabat SOTK</h1>
                     <p class="text-sm text-slate-500 mt-0.5">Perbarui jabatan, golongan, urutan tampil, atau foto profil pegawai.</p>

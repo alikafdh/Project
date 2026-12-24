@@ -35,7 +35,7 @@ class WilayahDesaBinaanTest extends TestCase
         $response->assertSee('7 Desa');
         $response->assertSee('43 Unit');
         $response->assertSee('14,77 km²');
-        $response->assertSee('Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 39.011 jiwa.');
+        $response->assertSee('UPTD Puskesmas Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 39.011 jiwa.');
         $response->assertSeeInOrder([
             'Keterangan Cakupan Wilayah Kerja',
             'Penduduk Sasaran',
@@ -84,7 +84,7 @@ class WilayahDesaBinaanTest extends TestCase
         $publicPage = $this->get(route('public.profile.wilayah'));
         $publicPage->assertOk();
         $publicPage->assertSee('15,00 km²');
-        $publicPage->assertSee('Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 15,00 km² dan jumlah penduduk sasaran 39.011 jiwa.');
+        $publicPage->assertSee('UPTD Puskesmas Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 15,00 km² dan jumlah penduduk sasaran 39.011 jiwa.');
         $publicPage->assertDontSee('Input Manual Diabaikan');
     }
 
@@ -107,7 +107,7 @@ class WilayahDesaBinaanTest extends TestCase
         $publicAfterCreate->assertSee('8 Desa');
         $publicAfterCreate->assertSee('40.000');
         $publicAfterCreate->assertSee('45 Unit');
-        $publicAfterCreate->assertSee('Kecamatan Cilimus terdiri dari 8 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 40.000 jiwa.');
+        $publicAfterCreate->assertSee('UPTD Puskesmas Kecamatan Cilimus terdiri dari 8 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 40.000 jiwa.');
         $publicAfterCreate->assertSee('Daftar 8 Desa Binaan Kecamatan Cilimus');
         $publicAfterCreate->assertSee('Desa Tambahan');
         $publicAfterCreate->assertSee('Siaga');
