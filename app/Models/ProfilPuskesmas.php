@@ -35,7 +35,7 @@ class ProfilPuskesmas extends Model
      */
     public static function formatWilayahKerjaSummary(int $jumlahDesa, int $jumlahPenduduk, ?string $luasWilayah = null): string
     {
-        $luas = trim((string) $luasWilayah) !== '' ? trim((string) $luasWilayah) : '24,5 km²';
+        $luas = trim((string) $luasWilayah) !== '' ? trim((string) $luasWilayah) : '14,77 km²';
         $pendudukFormatted = number_format($jumlahPenduduk, 0, ',', '.');
 
         return "Kecamatan Cilimus terdiri dari {$jumlahDesa} desa binaan dengan cakupan luas wilayah {$luas} dan jumlah penduduk sasaran {$pendudukFormatted} jiwa.";

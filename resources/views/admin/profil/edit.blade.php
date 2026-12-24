@@ -48,7 +48,7 @@
 
                 <div class="max-w-xs">
                     <label for="luas_wilayah" class="block text-sm font-semibold text-slate-700">Luas Wilayah</label>
-                    <input type="text" name="luas_wilayah" id="luas_wilayah" value="{{ old('luas_wilayah', $profil->luas_wilayah ?? '24,5 km²') }}" placeholder="24,5 km²" class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+                    <input type="text" name="luas_wilayah" id="luas_wilayah" value="{{ old('luas_wilayah', $profil->luas_wilayah ?? '14,77 km²') }}" placeholder="14,77 km²" class="mt-1.5 block w-full rounded-xl border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
                     <p class="text-xs text-slate-400 mt-1">Ditampilkan pada kartu statistik Luas Wilayah.</p>
                 </div>
             </div>

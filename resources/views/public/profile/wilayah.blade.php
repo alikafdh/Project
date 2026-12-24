@@ -67,7 +67,7 @@
                     <span class="material-symbols-outlined text-[24px]">straighten</span>
                 </div>
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Luas Wilayah</p>
-                <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ $profil->luas_wilayah ?: '24,5 km²' }}</p>
+                <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ $profil->luas_wilayah ?: '14,77 km²' }}</p>
                 <p class="text-xs text-slate-600 mt-1">Kawasan kaki Gunung Ciremai, Kuningan</p>
             </div>
         </div>
