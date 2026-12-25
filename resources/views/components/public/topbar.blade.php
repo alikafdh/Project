@@ -1,6 +1,6 @@
 @props(['profil' => null])
 
-<div class="bg-[#003822] text-white py-2 text-xs md:text-sm border-b border-white/10">
+<div class="bg-[#003822] text-white py-2 text-xs md:text-sm border-b border-white/10 print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
         {{-- Sisi Kiri: Informasi IGD & Telp Darurat --}}
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">

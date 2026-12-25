@@ -7,10 +7,12 @@ use App\Models\JadwalBukaPuskesmas;
 use App\Models\KlasterILP;
 use App\Models\Layanan;
 use App\Models\Post;
+use App\Models\ProfilPuskesmas;
 use App\Models\Reminder;
 use App\Models\ReminderLog;
 use App\Models\User;
 use App\Services\WhatsAppGatewayService;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -1265,5 +1267,84 @@ class AdminCmsTest extends TestCase
         $adminIndex->assertDontSee('x-text="previewData.isi"', false);
         $adminIndex->assertSee(basename($storedFiles[0]), false);
         $adminIndex->assertSee('\u003Cimg', false);
+    }
+
+    public function test_seeded_and_migrated_misi_displays_three_updated_points_on_public_and_admin(): void
+    {
+        Storage::fake('public');
+
+        $this->seed(DatabaseSeeder::class);
+
+        $profil = ProfilPuskesmas::firstOrFail();
+        $this->assertSame([
+            'Mewujudkan manajemen layanan kesehatan yang adil dan merata.',
+            'Mewujudkan manajemen layanan kesehatan yang berkualitas dan berkelanjutan.',
+            'Menciptakan sumber daya manusia Kesehatan yang Santana, Basajan, Santika dan Unggul.',
+        ], $profil->misi);
+
+        $publicResponse = $this->get(route('public.profile.visi-misi'));
+        $publicResponse->assertOk();
+        $publicResponse->assertSeeInOrder([
+            'Mewujudkan manajemen layanan kesehatan yang adil dan merata.',
+            'Misi 01',
+            'Mewujudkan manajemen layanan kesehatan yang berkualitas dan berkelanjutan.',
+            'Misi 02',
+            'Menciptakan sumber daya manusia Kesehatan yang Santana, Basajan, Santika dan Unggul.',
+            'Misi 03',
+        ]);
+        $publicResponse->assertDontSee('Misi 04');
+        $publicResponse->assertDontSee('Memberikan pelayanan kesehatan tingkat pertama yang komprehensif');
+
+        $adminResponse = $this->actingAs($this->petugas)->get(route('admin.profil.edit'));
+        $adminResponse->assertOk();
+        $adminResponse->assertSee('Mewujudkan manajemen layanan kesehatan yang adil dan merata.');
+        $adminResponse->assertSee('Mewujudkan manajemen layanan kesehatan yang berkualitas dan berkelanjutan.');
+        $adminResponse->assertSee('Menciptakan sumber daya manusia Kesehatan yang Santana, Basajan, Santika dan Unggul.');
+    }
+
+    public function test_public_alur_page_displays_general_service_tariffs(): void
+    {
+        $response = $this->get(route('public.services.alur'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            'Rincian Tarif Pelayanan Umum',
+            'Pelayanan Umum',
+            'Rawat Jalan Luar Wilayah Kabupaten Kuningan',
+            'Rp15.000',
+            'Pelayanan Umum',
+            'Rawat Jalan Kasus Emergensi',
+            'Rp15.000',
+            'Pelayanan Kesehatan Lainnya',
+            'Layanan Pemeriksaan KIR Dokter / Surat Sehat',
+            'Rp20.000',
+            'Pelayanan Kesehatan Lainnya',
+            'Layanan Pemeriksaan Buta Warna',
+            'Rp20.000',
+        ]);
+        $response->assertDontSee('Rp10.000');
+        $response->assertDontSee('Kartu Berobat Pasien');
+        $response->assertDontSee('Kartu Berobat Puskesmas Cilimus');
+        $response->assertSee(route('public.services.alur.panduan', ['print' => 1]), false);
+    }
+
+    public function test_public_alur_panduan_renders_tidy_a4_printable_official_document(): void
+    {
+        $response = $this->get(route('public.services.alur.panduan'));
+
+        $response->assertOk();
+        $response->assertDontSee('Pemerintah Kabupaten Kuningan');
+        $response->assertDontSee('class="letterhead"', false);
+        $response->assertSee('UPTD Puskesmas Cilimus');
+        $response->assertSee('Panduan Resmi Alur Pelayanan Pasien');
+        $response->assertSee('diagram-alur-pelayanan-cilimus.jpg');
+        $response->assertSee('size: A4 portrait;', false);
+        $response->assertSee('Rawat Jalan Luar Wilayah Kabupaten Kuningan');
+        $response->assertSee('Rp15.000');
+        $response->assertSee('Layanan Pemeriksaan KIR Dokter / Surat Sehat');
+        $response->assertSee('Rp20.000');
+        $response->assertDontSee('Kartu Berobat Pasien');
+        $response->assertDontSee('Kartu Berobat Puskesmas Cilimus');
+        $response->assertDontSee('Hubungi Admin Puskesmas Cilimus via WhatsApp');
     }
 }

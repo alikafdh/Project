@@ -39,6 +39,7 @@ Route::name('public.')->group(function () {
 
     Route::get('/layanan', [PublicServiceController::class, 'index'])->name('services.index');
     Route::get('/layanan/alur', [PublicServiceController::class, 'alurPelayanan'])->name('services.alur');
+    Route::get('/layanan/alur/panduan', [PublicServiceController::class, 'panduanAlur'])->name('services.alur.panduan');
     Route::get('/layanan/{slug}', [PublicServiceController::class, 'show'])->name('services.show');
 
     Route::get('/informasi', [PublicPostController::class, 'index'])->name('posts.index');

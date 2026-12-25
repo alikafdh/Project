@@ -70,7 +70,7 @@
     </section>
 
     {{-- ======================================================================= --}}
-    {{-- 2. MISI PEMBANGUNAN KESEHATAN (NUMBERED LIST HORIZONTAL 01 - 06)        --}}
+    {{-- 2. MISI PEMBANGUNAN KESEHATAN (NUMBERED LIST HORIZONTAL)             --}}
     {{-- ======================================================================= --}}
     <section class="pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

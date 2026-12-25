@@ -16,7 +16,7 @@
 
 <header x-data="{ mobileMenu: false, profilOpen: false, layananOpen: false }"
         @keydown.escape.window="mobileMenu = false; profilOpen = false; layananOpen = false"
-        class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_8px_rgba(0,0,0,0.04)] print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         {{-- Kiri: Logo & Identitas Instansi --}}
         <a href="{{ $homeUrl }}" class="flex items-center gap-3 flex-shrink-0 group">

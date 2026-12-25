@@ -52,6 +52,51 @@ class ServiceController extends Controller
     }
 
     /**
+     * Data persyaratan berkas & rincian tarif pelayanan umum untuk alur pelayanan dan dokumen panduan PDF.
+     *
+     * @return array<string, mixed>
+     */
+    public static function panduanAlurData(): array
+    {
+        return [
+            'bpjsRequirements' => [
+                ['title' => 'KTP Elektronik Asli', 'desc' => ' / Kartu Identitas Anak (KIA) atau Kartu Keluarga (KK).'],
+                ['title' => 'Kartu Indonesia Sehat (KIS)', 'desc' => ' fisik atau Kartu Digital aktif di aplikasi Mobile JKN.'],
+                ['title' => 'Buku KIA', 'desc' => ' khusus pemeriksaan kehamilan, persalinan, imunisasi, dan balita.'],
+            ],
+            'umumRequirements' => [
+                ['title' => 'KTP Asli / Kartu Keluarga (KK)', 'desc' => ' yang masih berlaku untuk registrasi rekam medis.'],
+            ],
+            'tarifPelayananUmum' => [
+                [
+                    'no'       => 1,
+                    'kategori' => 'Pelayanan Umum',
+                    'uraian'   => 'Rawat Jalan Luar Wilayah Kabupaten Kuningan',
+                    'tarif'    => 'Rp15.000',
+                ],
+                [
+                    'no'       => 2,
+                    'kategori' => 'Pelayanan Umum',
+                    'uraian'   => 'Rawat Jalan Kasus Emergensi',
+                    'tarif'    => 'Rp15.000',
+                ],
+                [
+                    'no'       => 3,
+                    'kategori' => 'Pelayanan Kesehatan Lainnya',
+                    'uraian'   => 'Layanan Pemeriksaan KIR Dokter / Surat Sehat',
+                    'tarif'    => 'Rp20.000',
+                ],
+                [
+                    'no'       => 4,
+                    'kategori' => 'Pelayanan Kesehatan Lainnya',
+                    'uraian'   => 'Layanan Pemeriksaan Buta Warna',
+                    'tarif'    => 'Rp20.000',
+                ],
+            ],
+        ];
+    }
+
+    /**
      * Tampilkan halaman Standar Operasional Prosedur (SOP) Alur Pelayanan Pasien.
      */
     public function alurPelayanan(): View
@@ -59,6 +104,25 @@ class ServiceController extends Controller
         $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
         $jadwalBukaList = JadwalBukaPuskesmas::ordered()->get();
 
-        return view('public.services.alur', compact('profil', 'jadwalBukaList'));
+        return view('public.services.alur', array_merge(
+            compact('profil', 'jadwalBukaList'),
+            self::panduanAlurData()
+        ));
+    }
+
+    /**
+     * Tampilkan dokumen resmi Alur Pelayanan Pasien siap cetak / unduh PDF (A4).
+     */
+    public function panduanAlur(): View
+    {
+        $profil = ProfilPuskesmas::first() ?? new ProfilPuskesmas();
+        $jadwalBukaList = JadwalBukaPuskesmas::ordered()
+            ->whereIn('kategori', ['loket', 'ugd'])
+            ->get();
+
+        return view('public.services.alur-panduan', array_merge(
+            compact('profil', 'jadwalBukaList'),
+            self::panduanAlurData()
+        ));
     }
 }

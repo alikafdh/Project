@@ -23,16 +23,33 @@
     />
 
     {{-- ======================================================================= --}}
-    {{-- 1. DIAGRAM BAGAN SOTK (ZOOMABLE CONTAINER + TOOLBAR)                    --}}
+    {{-- 1. DIAGRAM BAGAN SOTK                                                   --}}
     {{-- ======================================================================= --}}
     <section class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
              x-data="{
-                 zoom: 1,
-                 zoomIn() { if (this.zoom < 2) this.zoom = Number((this.zoom + 0.2).toFixed(1)); },
-                 zoomOut() { if (this.zoom > 0.6) this.zoom = Number((this.zoom - 0.2).toFixed(1)); },
-                 resetZoom() { this.zoom = 1; }
-             }">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                 previewOpen: false,
+                 scale: 1,
+                 init() {
+                     this.$watch('previewOpen', value => document.body.classList.toggle('overflow-hidden', value));
+                 },
+                 openPreview() {
+                     this.scale = 1;
+                     this.previewOpen = true;
+                 },
+                 closePreview() {
+                     this.previewOpen = false;
+                     this.scale = 1;
+                 },
+                 zoomStep(delta) {
+                     const next = Number((this.scale + delta).toFixed(2));
+                     this.scale = Math.min(3, Math.max(0.5, next));
+                 },
+                 resetScale() {
+                     this.scale = 1;
+                 }
+             }"
+             @keydown.escape.window="closePreview()">
+        <div class="mb-6">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Hierarki Kemenkes RI &amp; Dinkes Kab. Kuningan</span>
                 <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Bagan Struktur Organisasi &amp; Tata Kerja (SOTK)</h3>
@@ -40,53 +57,22 @@
                     Pola pembagian tanggung jawab berbasis klaster siklus hidup (Klaster 1 s/d 4 serta Lintas Klaster Gawat Darurat &amp; Penunjang).
                 </p>
             </div>
-
-            {{-- Toolbar Zoom & Unduh PDF --}}
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
-                    <button type="button"
-                            @click="zoomOut()"
-                            title="Perkecil Bagan"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#2E7D32] transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">zoom_out</span>
-                        <span class="hidden sm:inline">Zoom Out</span>
-                    </button>
-                    <span class="px-2.5 text-xs font-bold text-[#003822] tabular-nums" x-text="Math.round(zoom * 100) + '%'">100%</span>
-                    <button type="button"
-                            @click="zoomIn()"
-                            title="Perbesar Bagan"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#2E7D32] transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">zoom_in</span>
-                        <span class="hidden sm:inline">Zoom In</span>
-                    </button>
-                    <button type="button"
-                            @click="resetZoom()"
-                            title="Reset Ukuran"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors border-l border-slate-200 ml-1">
-                        <span class="material-symbols-outlined text-[18px]">restart_alt</span>
-                        <span>Reset</span>
-                    </button>
-                </div>
-
-                @if($sotkImgUrl)
-                    <a href="{{ route('public.profile.struktur.download') }}"
-                       download
-                       class="inline-flex items-center gap-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">download</span>
-                        <span>Unduh Foto Bagan</span>
-                    </a>
-                @endif
-            </div>
         </div>
 
-        {{-- Kontainer Zoomable --}}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 overflow-auto">
-            <div class="origin-top-left transition-transform duration-200"
-                 :style="`transform: scale(${zoom}); width: ${100 / zoom}%;`">
                 @if($sotkImgUrl)
-                    <img src="{{ $sotkImgUrl }}"
-                         alt="Bagan Struktur Organisasi dan Tata Kerja UPTD Puskesmas Cilimus"
-                         class="w-full object-contain rounded-xl" />
+                    <button type="button"
+                            @click="openPreview()"
+                            aria-label="Klik untuk melihat dan memperbesar bagan struktur organisasi"
+                            class="group relative block w-full cursor-zoom-in rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2E7D32]">
+                        <img src="{{ $sotkImgUrl }}"
+                             alt="Bagan Struktur Organisasi dan Tata Kerja UPTD Puskesmas Cilimus"
+                             class="w-full object-contain rounded-xl transition-opacity duration-200 group-hover:opacity-95" />
+                        <span class="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">zoom_in</span>
+                            <span>Klik untuk perbesar</span>
+                        </span>
+                    </button>
                 @else
                     {{-- Fallback Diagram Hierarki Terstruktur bila gambar belum diunggah di CMS --}}
                     @php
@@ -121,8 +107,69 @@
                         @endif
                     </div>
                 @endif
-            </div>
         </div>
+
+        @if($sotkImgUrl)
+            {{-- Popup Lightbox Bagan SOTK dengan Fitur Zoom --}}
+            <div x-show="previewOpen"
+                 x-cloak
+                 x-transition.opacity.duration.200ms
+                 role="dialog"
+                 aria-modal="true"
+                 aria-label="Pratinjau Bagan Struktur Organisasi"
+                 class="fixed inset-0 z-50 flex flex-col bg-slate-950/90 backdrop-blur-xs">
+                <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-950/70 text-white">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold truncate">Bagan Struktur Organisasi &amp; Tata Kerja (SOTK)</p>
+                        <p class="text-[11px] text-slate-300 hidden sm:block">Gunakan tombol + / - atau gulir mouse untuk memperbesar dan memperkecil bagan</p>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button"
+                                @click="zoomStep(-0.25)"
+                                :disabled="scale <= 0.5"
+                                title="Perkecil"
+                                aria-label="Perkecil bagan"
+                                class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-[19px]">remove</span>
+                        </button>
+                        <span class="min-w-[52px] text-center text-xs font-bold tabular-nums text-emerald-300" x-text="Math.round(scale * 100) + '%'">100%</span>
+                        <button type="button"
+                                @click="zoomStep(0.25)"
+                                :disabled="scale >= 3"
+                                title="Perbesar"
+                                aria-label="Perbesar bagan"
+                                class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-[19px]">add</span>
+                        </button>
+                        <button type="button"
+                                @click="resetScale()"
+                                title="Ukuran Asli"
+                                aria-label="Kembalikan ukuran semula"
+                                class="h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1 transition-colors">
+                            <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+                            <span class="hidden sm:inline">Reset</span>
+                        </button>
+                        <button type="button"
+                                @click="closePreview()"
+                                title="Tutup"
+                                aria-label="Tutup pratinjau bagan"
+                                class="w-9 h-9 ml-1 rounded-lg bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-auto p-4 sm:p-8 flex"
+                     @click.self="closePreview()"
+                     @wheel.prevent="zoomStep($event.deltaY < 0 ? 0.15 : -0.15)">
+                    <img src="{{ $sotkImgUrl }}"
+                         alt="Bagan Struktur Organisasi dan Tata Kerja UPTD Puskesmas Cilimus"
+                         class="m-auto rounded-lg bg-white shadow-2xl transition-all duration-150 select-none"
+                         :style="scale === 1 ? 'max-height: calc(100vh - 7.5rem); max-width: 100%; width: auto;' : `width: ${scale * 100}%; max-width: none; height: auto;`" />
+                </div>
+            </div>
+        @endif
     </section>
 
     {{-- ======================================================================= --}}

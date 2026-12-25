@@ -402,7 +402,7 @@ class PegawaiCarouselTest extends TestCase
             ->assertSee($expectedEmbed, false);
     }
 
-    public function test_public_struktur_download_button_only_downloads_bagan_photo(): void
+    public function test_public_struktur_page_hides_download_button(): void
     {
         Storage::fake('public');
 
@@ -416,10 +416,11 @@ class PegawaiCarouselTest extends TestCase
         $emptyView->assertOk();
         $emptyView->assertDontSee('window.print()', false);
         $emptyView->assertDontSee(route('public.profile.struktur.download'));
+        $emptyView->assertDontSee('Unduh Foto Bagan');
 
         $this->get(route('public.profile.struktur.download'))->assertNotFound();
 
-        // Upload bagan photo through admin endpoint
+        // Upload bagan photo through admin endpoint: SOTK page displays bagan without download button
         $baganFile = UploadedFile::fake()->image('bagan-resmi.png', 1200, 800);
         $this->actingAs($this->admin)
             ->put(route('admin.pegawai.bagan.update'), [
@@ -430,12 +431,14 @@ class PegawaiCarouselTest extends TestCase
         $publicView = $this->get(route('public.profile.struktur'));
         $publicView->assertOk();
         $publicView->assertDontSee('window.print()', false);
-        $publicView->assertSee(route('public.profile.struktur.download'));
-        $publicView->assertSee('Unduh Foto Bagan');
-
-        $downloadResponse = $this->get(route('public.profile.struktur.download'));
-        $downloadResponse->assertOk();
-        $downloadResponse->assertHeader('content-disposition', 'attachment; filename=bagan-struktur-organisasi-puskesmas-cilimus.png');
+        $publicView->assertDontSee(route('public.profile.struktur.download'));
+        $publicView->assertDontSee('Unduh Foto Bagan');
+        $publicView->assertDontSee('Zoom Out');
+        $publicView->assertDontSee('Zoom In');
+        $publicView->assertDontSee('zoomOut()', false);
+        $publicView->assertSee('openPreview()', false);
+        $publicView->assertSee('zoomStep(', false);
+        $publicView->assertSee('Klik untuk perbesar');
     }
 
     public function test_database_seeder_copies_active_photo_assets_to_public_disk(): void

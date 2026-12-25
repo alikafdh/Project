@@ -74,12 +74,9 @@ class DatabaseSeeder extends Seeder
             ProfilPuskesmas::create([
                 'visi' => "KUNINGAN “MELESAT”\n(Maju, Empowering, LEStari, Agamis, Tangguh)",
                 'misi' => [
-                    'Memberikan pelayanan kesehatan tingkat pertama yang komprehensif, bermutu, dan berorientasi pada kepuasan pasien.',
-                    'Meningkatkan tata kelola manajemen puskesmas yang transparan, akuntabel, dan berbasis teknologi informasi.',
-                    'Menggerakkan pembangunan berwawasan kesehatan dan memberdayakan masyarakat di seluruh wilayah kerja binaan.',
-                    'Memperkuat pencegahan, penanggulangan penyakit menular, dan pengendalian faktor risiko kesehatan lingkungan.',
-                    'Meningkatkan mutu sumber daya manusia kesehatan yang profesional, beretika, dan melayani dengan sepenuh hati.',
-                    'Memperkuat integrasi pelayanan kesehatan lintas klaster siklus hidup sesuai standar ILP Kemenkes RI.',
+                    'Mewujudkan manajemen layanan kesehatan yang adil dan merata.',
+                    'Mewujudkan manajemen layanan kesehatan yang berkualitas dan berkelanjutan.',
+                    'Menciptakan sumber daya manusia Kesehatan yang Santana, Basajan, Santika dan Unggul.',
                 ],
                 'wilayah_kerja'     => 'UPTD Puskesmas Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 39.011 jiwa.',
                 'luas_wilayah'      => '14,77 km²',

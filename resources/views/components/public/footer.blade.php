@@ -15,7 +15,7 @@
     $ugdSchedules = $daftarJadwal->where('kategori', 'ugd');
 @endphp
 
-<footer class="bg-[#003822] text-white pt-12 pb-6">
+<footer class="bg-[#003822] text-white pt-12 pb-6 print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
             {{-- Kolom 1: Profil Singkat, Badge Akreditasi & Alamat --}}

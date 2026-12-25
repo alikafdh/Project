@@ -1,13 +1,17 @@
 @php
     $homeUrl = \Illuminate\Support\Facades\Route::has('public.home') ? route('public.home') : url('/');
     $servicesIndexUrl = \Illuminate\Support\Facades\Route::has('public.services.index') ? route('public.services.index') : url('/layanan');
+    $panduanDefaults = \App\Http\Controllers\Public\ServiceController::panduanAlurData();
+    $bpjsRequirements = $bpjsRequirements ?? $panduanDefaults['bpjsRequirements'];
+    $umumRequirements = $umumRequirements ?? $panduanDefaults['umumRequirements'];
+    $tarifPelayananUmum = $tarifPelayananUmum ?? $panduanDefaults['tarifPelayananUmum'];
 @endphp
 
 <x-app-layout>
     <x-slot name="title">Alur Pelayanan Pasien</x-slot>
 
     {{-- Banner Header --}}
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#003822] via-[#054d2f] to-[#2E7D32] text-white py-12 lg:py-16">
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#003822] via-[#054d2f] to-[#2E7D32] text-white py-12 lg:py-16 print:hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-4">
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-emerald-200/90 font-medium">
                 <a href="{{ $homeUrl }}" class="hover:text-white transition-colors inline-flex items-center gap-1">
@@ -117,22 +121,12 @@
                         </p>
 
                         <ul class="space-y-3 text-sm text-slate-700">
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
-                                <span><strong>KTP Elektronik Asli</strong> / Kartu Identitas Anak (KIA) atau Kartu Keluarga (KK).</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-                                <span><strong>Kartu Indonesia Sehat (KIS)</strong> fisik atau Kartu Digital aktif di aplikasi Mobile JKN.</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-                                <span><strong>Buku KIA</strong> khusus pemeriksaan kehamilan, persalinan, imunisasi, dan balita.</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
-                                <span><strong>Kartu Berobat Pasien</strong> (untuk pasien kunjungan ulang agar pencarian rekam medis cepat).</span>
-                            </li>
+                            @foreach($bpjsRequirements as $index => $req)
+                                <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+                                    <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{{ $index + 1 }}</span>
+                                    <span><strong>{{ $req['title'] }}</strong>{{ $req['desc'] }}</span>
+                                </li>
+                            @endforeach
                         </ul>
                     </div>
 
@@ -164,30 +158,46 @@
                         </p>
 
                         <ul class="space-y-3 text-sm text-slate-700">
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
-                                <span><strong>KTP Asli / Kartu Keluarga (KK)</strong> yang masih berlaku untuk registrasi rekam medis.</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-                                <span><strong>Kartu Berobat Puskesmas Cilimus</strong> (apabila sudah pernah mendaftar sebelumnya).</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-                                <span><strong>Retribusi Pendaftaran &amp; Pemeriksaan: Rp10.000</strong> (sesuai Perda Kabupaten Kuningan tentang Pajak dan Retribusi Daerah).</span>
-                            </li>
-                            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
-                                <span class="w-6 h-6 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
-                                <span><strong>Tindakan Khusus &amp; Lab Lanjutan:</strong> Dikenakan tarif retribusi sesuai rincian Perda melalui kuitansi resmi BLUD.</span>
-                            </li>
+                            @foreach($umumRequirements as $index => $req)
+                                <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50">
+                                    <span class="w-6 h-6 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{{ $index + 1 }}</span>
+                                    <span><strong>{{ $req['title'] }}</strong>{{ $req['desc'] }}</span>
+                                </li>
+                            @endforeach
                         </ul>
+
+                        <div class="space-y-2.5 pt-1">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-700">Rincian Tarif Pelayanan Umum</h5>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px] font-semibold">
+                                            <th class="py-2.5 px-3 text-center w-9">No</th>
+                                            <th class="py-2.5 px-3">Kategori Pelayanan</th>
+                                            <th class="py-2.5 px-3">Uraian Pelayanan/Tindakan</th>
+                                            <th class="py-2.5 px-3 text-right">Tarif</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-700 bg-white">
+                                        @foreach($tarifPelayananUmum as $item)
+                                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                                <td class="py-2.5 px-3 text-center font-mono text-slate-500">{{ $item['no'] }}</td>
+                                                <td class="py-2.5 px-3 font-medium text-slate-800">{{ $item['kategori'] }}</td>
+                                                <td class="py-2.5 px-3 text-slate-600">{{ $item['uraian'] }}</td>
+                                                <td class="py-2.5 px-3 text-right font-bold text-[#2E7D32] whitespace-nowrap">{{ $item['tarif'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         {{-- Banner Unduh Panduan PDF Resmi --}}
-        <div class="bg-[#2E7D32] rounded-2xl p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-md">
+        <div class="bg-[#2E7D32] rounded-2xl p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-md print:hidden">
             <div class="space-y-2 max-w-2xl">
                 <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold uppercase tracking-wider">
                     Dokumen Resmi Pelayanan
@@ -200,12 +210,13 @@
                 </p>
             </div>
 
-            <button type="button"
-                    onclick="window.print()"
-                    class="inline-flex items-center gap-2 bg-white text-[#003822] hover:bg-emerald-50 font-bold px-6 py-3.5 rounded-xl text-sm shadow-sm flex-shrink-0 transition-colors">
+            <a href="{{ route('public.services.alur.panduan', ['print' => 1]) }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 bg-white text-[#003822] hover:bg-emerald-50 font-bold px-6 py-3.5 rounded-xl text-sm shadow-sm flex-shrink-0 transition-colors">
                 <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
                 <span>Unduh Panduan PDF Resmi</span>
-            </button>
+            </a>
         </div>
     </section>
 </x-app-layout>
