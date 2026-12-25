@@ -17,6 +17,8 @@
     <div class="space-y-6" x-data="{
         patients: {{ \Illuminate\Support\Js::from($patientsPayload) }},
         selectedPatientId: '',
+        quickTestReminderId: '',
+        quickTestPhone: '',
         selectedNamaPasien: 'Ibu/Bpk Pasien',
         tipeInterval: 'bulanan',
         hariKe: 24,
@@ -25,6 +27,10 @@
         jadwalLabel: '',
         statusAktif: 'aktif',
         templatePesan: 'Halo Ibu/Bpk {nama_pasien}, mengingatkan kembali jadwal kontrol / posyandu Anda di {nama_puskesmas} pada {tanggal}. Mohon hadir tepat waktu. Terima kasih.',
+        loadQuickTestPatient() {
+            const found = this.patients.find(p => String(p.id) === String(this.quickTestReminderId));
+            this.quickTestPhone = found ? (found.nomor_wa || '') : '';
+        },
         loadSelectedPatient() {
             const found = this.patients.find(p => String(p.id) === String(this.selectedPatientId));
             if (!found) {
@@ -223,7 +229,11 @@
                         <label for="quick_test_reminder" class="text-xs font-bold text-slate-700 block mb-1">
                             Ambil Template dari Pasien (Opsional)
                         </label>
-                        <select name="reminder_id" id="quick_test_reminder" class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <select name="reminder_id"
+                                id="quick_test_reminder"
+                                x-model="quickTestReminderId"
+                                @change="loadQuickTestPatient()"
+                                class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                             <option value="">-- Kirim Pesan Uji Bebas --</option>
                             @foreach($allPatients as $patientOption)
                                 <option value="{{ $patientOption->id }}">{{ $patientOption->nama_pasien }} ({{ $patientOption->nomor_wa }})</option>
@@ -235,7 +245,13 @@
                         <label for="quick_test_phone" class="text-xs font-bold text-slate-700 block mb-1">
                             Nomor WhatsApp Tujuan <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="target_phone" id="quick_test_phone" required placeholder="08xxxxxxxxxx atau +628..." class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs font-mono focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                        <input type="text"
+                               name="target_phone"
+                               id="quick_test_phone"
+                               x-model="quickTestPhone"
+                               required
+                               placeholder="08xxxxxxxxxx atau +628..."
+                               class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs font-mono focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                     </div>
 
                     <div>

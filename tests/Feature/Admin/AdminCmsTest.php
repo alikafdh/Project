@@ -54,7 +54,8 @@ class AdminCmsTest extends TestCase
         $response = $this->actingAs($this->petugas)->get('/admin/dashboard');
 
         $response->assertStatus(200);
-        $response->assertSee('Panel Admin CMS');
+        $response->assertSee('Panel Admin');
+        $response->assertDontSee('CMS');
         $response->assertSee('Total Post Terbit');
         $response->assertSee('Pasien Reminder');
         $response->assertSee('WA Berhasil Terkirim');
@@ -520,7 +521,8 @@ class AdminCmsTest extends TestCase
     {
         $response = $this->actingAs($this->superadmin)->get('/admin/users');
         $response->assertStatus(200);
-        $response->assertSee('Manajemen Akun Pengelola CMS');
+        $response->assertSee('Manajemen Akun Pengelola');
+        $response->assertDontSee('CMS');
         $response->assertSee('Superadmin');
         $response->assertSee('Tambah Akun Baru');
         $response->assertDontSee('+ Tambah Akun Baru');
@@ -1195,5 +1197,73 @@ class AdminCmsTest extends TestCase
         $response->assertSee('MOTTO Pelayanan Puskesmas Cilimus');
         $response->assertSee('"KESEHATAN ANDA KEBANGGAAN KAMI, KAMI SIAP MELAYANI ANDA"', false);
         $response->assertDontSee('“Melayani dengan Sepenuh Hati”');
+    }
+
+    public function test_admin_can_upload_inline_image_for_trix_editor_and_render_in_post(): void
+    {
+        Storage::fake('public');
+
+        // Guest tidak boleh mengunggah gambar
+        $this->postJson(route('admin.posts.upload-attachment'), [
+            'file' => UploadedFile::fake()->image('guest.jpg'),
+        ])->assertUnauthorized();
+
+        // Tolak berkas non-gambar (mis. PDF)
+        $this->actingAs($this->petugas)
+            ->postJson(route('admin.posts.upload-attachment'), [
+                'file' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['file']);
+
+        // Terima gambar valid dan simpan di storage/app/public/uploads/posts
+        $uploadResponse = $this->actingAs($this->petugas)
+            ->postJson(route('admin.posts.upload-attachment'), [
+                'file' => UploadedFile::fake()->image('foto-kegiatan.jpg', 800, 600),
+            ]);
+
+        $uploadResponse->assertOk();
+        $uploadedUrl = $uploadResponse->json('url');
+        $this->assertNotEmpty($uploadedUrl);
+        $this->assertStringContainsString('/storage/uploads/posts/', $uploadedUrl);
+
+        $storedFiles = Storage::disk('public')->files('uploads/posts');
+        $this->assertCount(1, $storedFiles);
+
+        // Create & Edit view harus memuat handler Trix upload
+        $this->actingAs($this->petugas)->get(route('admin.posts.create'))
+            ->assertOk()
+            ->assertSee('trix-attachment-add', false)
+            ->assertSee(route('admin.posts.upload-attachment'), false);
+
+        // Simpan artikel yang menyematkan gambar lewat Trix figure + figcaption
+        $htmlIsi = '<p>Paragraf pembuka.</p><figure class="attachment attachment--preview"><img src="' . $uploadedUrl . '" alt="Foto Kegiatan"><figcaption class="attachment__caption">Dokumentasi Posyandu</figcaption></figure>';
+
+        $this->actingAs($this->petugas)
+            ->post(route('admin.posts.store'), [
+                'judul'  => 'Artikel Dengan Foto Sisipan Trix',
+                'tipe'   => 'berita',
+                'status' => 'published',
+                'isi'    => $htmlIsi,
+            ])
+            ->assertRedirect(route('admin.posts.index'));
+
+        $post = Post::where('judul', 'Artikel Dengan Foto Sisipan Trix')->firstOrFail();
+        $this->assertStringContainsString('<figure', $post->isi);
+        $this->assertStringContainsString($uploadedUrl, $post->isi);
+        $this->assertStringContainsString('Dokumentasi Posyandu', $post->isi);
+
+        $this->get(route('public.posts.show', $post->slug))
+            ->assertOk()
+            ->assertSee($uploadedUrl, false)
+            ->assertSee('Dokumentasi Posyandu');
+
+        // Modal Pratinjau di Admin Index harus mempertahankan HTML gambar (tidak di-strip_tags dan memakai x-html)
+        $adminIndex = $this->actingAs($this->petugas)->get(route('admin.posts.index'));
+        $adminIndex->assertOk();
+        $adminIndex->assertSee('x-html="previewData.isi"', false);
+        $adminIndex->assertDontSee('x-text="previewData.isi"', false);
+        $adminIndex->assertSee(basename($storedFiles[0]), false);
+        $adminIndex->assertSee('\u003Cimg', false);
     }
 }

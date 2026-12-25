@@ -33,7 +33,7 @@
                     <span class="material-symbols-outlined text-[22px]">local_hospital</span>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-sm font-bold text-white tracking-wide truncate">Panel Admin CMS</span>
+                    <span class="text-sm font-bold text-white tracking-wide truncate">Panel Admin</span>
                     <span class="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider truncate">UPTD Puskesmas Cilimus</span>
                 </div>
             </div>

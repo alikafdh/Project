@@ -257,16 +257,16 @@
                                 <td class="py-4 px-4 text-right whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-slate-50 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">
                                     <div class="inline-flex items-center gap-1.5 justify-end">
                                         <!-- Tombol Pratinjau (lihat di publik / modal ringkas) -->
-                                        <button type="button" 
-                                            @click="openPreview({
-                                                judul: '{{ addslashes($post->judul) }}',
-                                                tipe: '{{ $post->tipe }}',
-                                                klaster: '{{ $post->klaster->nama ?? 'Pengumuman Umum' }}',
-                                                author: '{{ $post->author->nama_lengkap ?? 'Petugas Puskesmas' }}',
-                                                tanggal: '{{ $post->created_at->format('d M Y, H:i') }} WIB',
-                                                thumbnail: '{{ $post->foto_thumbnail ? asset('storage/' . $post->foto_thumbnail) : '' }}',
-                                                isi: '{{ addslashes(strip_tags($post->isi)) }}'
-                                            })"
+                                        <button type="button"
+                                            @click="openPreview(@js([
+                                                'judul'     => $post->judul,
+                                                'tipe'      => $post->tipe,
+                                                'klaster'   => $post->klaster->nama ?? 'Pengumuman Umum',
+                                                'author'    => $post->author->nama_lengkap ?? 'Petugas Puskesmas',
+                                                'tanggal'   => $post->created_at->format('d M Y, H:i') . ' WIB',
+                                                'thumbnail' => $post->foto_thumbnail ? asset('storage/' . $post->foto_thumbnail) : '',
+                                                'isi'       => \App\Models\Post::sanitizeRichText($post->isi),
+                                            ]))"
                                             class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-[#2E7D32] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                                             title="Pratinjau Konten">
                                             <span class="material-symbols-outlined text-[15px]">visibility</span>
@@ -388,7 +388,7 @@
                         </div>
                     </template>
 
-                    <div class="text-sm text-slate-600 leading-relaxed max-h-48 overflow-y-auto p-3 bg-slate-50 rounded-xl whitespace-pre-line" x-text="previewData.isi"></div>
+                    <div class="text-sm text-slate-700 leading-relaxed max-h-[50vh] overflow-y-auto p-4 bg-slate-50 rounded-xl space-y-3 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-[#2E7D32] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-[#2E7D32] [&_a]:underline [&_figure]:my-3 [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:mx-auto [&_img]:shadow-xs [&_figcaption]:text-center [&_figcaption]:text-xs [&_figcaption]:text-slate-500 [&_figcaption]:mt-1.5" x-html="previewData.isi"></div>
                 </div>
 
                 <div class="mt-6 flex justify-end">

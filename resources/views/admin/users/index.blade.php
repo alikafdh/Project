@@ -24,7 +24,7 @@
         <div>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Manajemen Akun Pengelola CMS</h1>
+                    <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Manajemen Akun Pengelola</h1>
                     <p class="text-sm text-slate-500 max-w-3xl leading-relaxed mt-0.5">
                         Kelola data staf medis, administrator, dan humas yang memiliki otorisasi akses ke backoffice UPTD Puskesmas Cilimus.
                     </p>
@@ -212,14 +212,14 @@
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <!-- Tombol Edit Modal -->
-                                        <x-admin.btn-edit @click="openEditModal({
-                                                    id: {{ $u->id }},
-                                                    nama_lengkap: '{{ addslashes($u->nama_lengkap) }}',
-                                                    username: '{{ addslashes($u->username) }}',
-                                                    email: '{{ addslashes($u->email) }}',
-                                                    peran: '{{ $u->peran }}',
-                                                    status: '{{ $u->status }}'
-                                                }, '{{ route('admin.users.update', $u) }}')" />
+                                        <x-admin.btn-edit @click="openEditModal({{ \Illuminate\Support\Js::from([
+                                                    'id'           => $u->id,
+                                                    'nama_lengkap' => $u->nama_lengkap,
+                                                    'username'     => $u->username,
+                                                    'email'        => $u->email,
+                                                    'peran'        => $u->peran,
+                                                    'status'       => $u->status,
+                                                ]) }}, '{{ route('admin.users.update', $u) }}')" />
 
                                         <!-- Tombol Hapus (Cegah Hapus Akun Sendiri) -->
                                         @if($u->id !== auth()->id())
@@ -429,7 +429,7 @@
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                         <div>
                             <span class="text-xs font-bold text-slate-800">Status Keaktifan Akun</span>
-                            <p class="text-[11px] text-slate-400">Kontrol izin masuk ke backoffice CMS.</p>
+                            <p class="text-[11px] text-slate-400">Kontrol izin masuk ke backoffice.</p>
                         </div>
                         <select name="status" x-model="currentUser.status" class="h-9 px-3 rounded-lg border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
                             <option value="aktif">Aktif</option>

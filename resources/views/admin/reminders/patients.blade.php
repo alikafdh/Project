@@ -290,30 +290,38 @@
                                 </td>
 
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
+                                    @php
+                                        $patientTestData = [
+                                            'id'          => $patient->id,
+                                            'nama_pasien' => $patient->nama_pasien,
+                                            'nomor_wa'    => $patient->nomor_wa,
+                                        ];
+                                        $patientEditData = [
+                                            'id'               => $patient->id,
+                                            'nama_pasien'      => $patient->nama_pasien,
+                                            'nomor_wa'         => $patient->nomor_wa,
+                                            'klaster_id'       => $patient->klaster_id,
+                                            'tipe_interval'    => $patient->tipe_interval,
+                                            'hari_ke'          => $patient->hari_ke,
+                                            'tanggal_spesifik' => $patient->tanggal_spesifik?->format('Y-m-d'),
+                                            'jam_kirim'        => $patient->jam_kirim,
+                                            'jadwal'           => $patient->jadwal,
+                                            'template_pesan'   => $patient->template_pesan,
+                                            'status'           => $patient->status,
+                                        ];
+                                    @endphp
                                     <div class="inline-flex items-center gap-1.5 justify-end">
                                         <button type="button"
-                                                @click="openTestModal({ id: {{ $patient->id }}, nama_pasien: '{{ addslashes($patient->nama_pasien) }}', nomor_wa: '{{ $patient->nomor_wa }}' })"
+                                                @click="openTestModal({{ \Illuminate\Support\Js::from($patientTestData) }})"
                                                 class="h-8 px-2.5 rounded-lg border border-emerald-200 bg-white text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                                                 title="Uji coba kirim pesan WhatsApp">
                                             <span class="material-symbols-outlined text-[15px]">send</span>
                                             <span>Tes Kirim</span>
                                         </button>
 
-                                        <x-admin.btn-edit @click="openEditModal({
-                                                    id: {{ $patient->id }},
-                                                    nama_pasien: @js($patient->nama_pasien),
-                                                    nomor_wa: @js($patient->nomor_wa),
-                                                    klaster_id: {{ $patient->klaster_id }},
-                                                    tipe_interval: @js($patient->tipe_interval),
-                                                    hari_ke: @js($patient->hari_ke),
-                                                    tanggal_spesifik: @js($patient->tanggal_spesifik?->format('Y-m-d')),
-                                                    jam_kirim: @js($patient->jam_kirim),
-                                                    jadwal: @js($patient->jadwal),
-                                                    template_pesan: @js($patient->template_pesan),
-                                                    status: @js($patient->status)
-                                                }, '{{ route('admin.reminders.update', $patient) }}')" />
+                                        <x-admin.btn-edit @click="openEditModal({{ \Illuminate\Support\Js::from($patientEditData) }}, '{{ route('admin.reminders.update', $patient) }}')" />
 
-                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.reminders.destroy', $patient) }}', '{{ addslashes($patient->nama_pasien) }}')" />
+                                        <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.reminders.destroy', $patient) }}', {{ \Illuminate\Support\Js::from($patient->nama_pasien) }})" />
                                     </div>
                                 </td>
                             </tr>
@@ -492,6 +500,7 @@
                                 Klaster ILP <span class="text-rose-500">*</span>
                             </label>
                             <select name="klaster_id" id="edit_klaster_id" x-model="editForm.klaster_id" required class="w-full h-10 px-3 rounded-xl border-slate-200 text-xs focus:border-[#2E7D32] focus:ring-[#2E7D32]">
+                                <option value="">-- Pilih Klaster --</option>
                                 @foreach($klasters as $klaster)
                                     <option value="{{ $klaster->id }}">{{ $klaster->nama }}</option>
                                 @endforeach

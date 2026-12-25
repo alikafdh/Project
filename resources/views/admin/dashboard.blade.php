@@ -1,4 +1,4 @@
-<x-admin-layout title="Dashboard Utama CMS">
+<x-admin-layout title="Dashboard Utama">
     <div class="flex flex-col gap-6">
 
         <!-- HEADER BANNER: Sambutan & Ringkasan Status Sistem -->
@@ -8,7 +8,7 @@
                     <span class="material-symbols-outlined text-[18px]">verified</span>
                     <span>UPTD PUSKESMAS CILIMUS • PORTAL MANAJEMEN TERINTEGRASI</span>
                 </div>
-                <h1 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Utama CMS</h1>
+                <h1 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Utama</h1>
                 <p class="text-slate-600 text-sm max-w-2xl">
                     Selamat datang kembali, <strong>{{ auth()->user()->nama_lengkap ?? 'Administrator' }}</strong>. Berikut ringkasan kinerja publikasi informasi, otomasi reminder WhatsApp, dan kotak saran masyarakat hari ini.
                 </p>

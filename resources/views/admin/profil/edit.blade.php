@@ -217,7 +217,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <x-admin.btn-edit @click="openEditModal(@js([
+                                    <x-admin.btn-edit @click="openEditModal({{ \Illuminate\Support\Js::from([
                                                 'nama_desa'         => $desa->nama_desa,
                                                 'estimasi_penduduk' => $desa->estimasi_penduduk,
                                                 'posyandu_aktif'    => $desa->posyandu_aktif,
@@ -225,8 +225,8 @@
                                                 'bidan_pembina'     => $desa->bidan_pembina,
                                                 'status'            => $desa->status,
                                                 'urutan'            => $desa->urutan,
-                                            ]), '{{ route('admin.desa-binaan.update', $desa) }}')" />
-                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.desa-binaan.destroy', $desa) }}', @js($desa->nama_desa))" />
+                                            ]) }}, '{{ route('admin.desa-binaan.update', $desa) }}')" />
+                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.desa-binaan.destroy', $desa) }}', {{ \Illuminate\Support\Js::from($desa->nama_desa) }})" />
                                 </div>
                             </td>
                         </tr>

@@ -25,35 +25,7 @@
         }
     }" class="pb-28 min-w-0">
 
-        <!-- Trix Editor Assets -->
-        <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
-        <script type="text/javascript" src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
-        <style>
-            trix-toolbar .trix-button-row {
-                flex-wrap: wrap;
-                gap: 0.25rem;
-            }
-            trix-toolbar .trix-button-group {
-                border-radius: 0.5rem;
-                overflow: hidden;
-                border-color: #e2e8f0;
-                background-color: #f8fafc;
-            }
-            trix-editor {
-                min-height: 380px !important;
-                max-width: 100%;
-                overflow-wrap: anywhere;
-                border-color: #cbd5e1 !important;
-                border-radius: 0.75rem !important;
-                font-size: 0.95rem;
-                line-height: 1.6;
-                padding: 1rem !important;
-            }
-            trix-editor:focus {
-                border-color: #2E7D32 !important;
-                box-shadow: 0 0 0 1px #2E7D32 !important;
-            }
-        </style>
+        @include('admin.posts.partials.trix-editor-assets')
 
         <!-- Top Title Section -->
         <div class="mb-6">
@@ -143,8 +115,8 @@
                         <input id="isi" type="hidden" name="isi" value="{{ old('isi', $post->isi) }}">
                         <trix-editor input="isi" placeholder="Tuliskan berita edukasi, pengumuman, atau rincian laporan di sini..." class="trix-content"></trix-editor>
                         
-                        <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
-                            <span>Mendukung format paragraf, tebal, miring, tautan, dan daftar berpoin.</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
+                            <span>Mendukung format teks serta sisipkan foto melalui tombol lampiran (klip kertas) atau seret foto ke editor (maks. 5MB).</span>
                             <span class="text-emerald-700 font-medium flex items-center gap-1">
                                 <span class="material-symbols-outlined text-[14px]">verified</span>
                                 Editor Trix Aktif

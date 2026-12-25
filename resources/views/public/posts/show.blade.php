@@ -171,7 +171,7 @@
 
                 {{-- Badan Artikel (Narasi HTML WYSIWYG + Grafik Pencapaian di Dalam Isi Laporan) --}}
                 <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-xs space-y-8">
-                    <div class="space-y-4 text-slate-700 text-base leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-[#2E7D32] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#2E7D32] [&_a]:underline">
+                    <div class="space-y-4 text-slate-700 text-base leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-[#2E7D32] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#2E7D32] [&_a]:underline [&_figure]:my-4 [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:mx-auto [&_img]:shadow-xs [&_figcaption]:text-center [&_figcaption]:text-xs [&_figcaption]:text-slate-500 [&_figcaption]:mt-2">
                         {!! $post->isi !!}
                     </div>
 

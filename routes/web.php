@@ -72,6 +72,7 @@ Route::middleware(['auth', 'status:aktif'])->prefix('admin')->name('admin.')->gr
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // 2. Kelola Informasi / Posts (Laporan, Berita, Agenda)
+    Route::post('posts/upload-attachment', [PostManageController::class, 'uploadAttachment'])->name('posts.upload-attachment');
     Route::resource('posts', PostManageController::class)->except(['show']);
 
     // 3. Kelola Klaster ILP & Layanan Poliklinik

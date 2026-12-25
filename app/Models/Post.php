@@ -55,4 +55,14 @@ class Post extends Model
     {
         return $this->belongsTo(User::class, 'admin_id');
     }
+
+    /**
+     * Sanitasi HTML konten Trix agar aman dirender sambil tetap mempertahankan format & gambar lampiran.
+     */
+    public static function sanitizeRichText(?string $html): string
+    {
+        $allowedTags = '<p><br><strong><em><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><blockquote><img><figure><figcaption><div><table><thead><tbody><tr><th><td><del><pre>';
+
+        return strip_tags((string) ($html ?? ''), $allowedTags);
+    }
 }

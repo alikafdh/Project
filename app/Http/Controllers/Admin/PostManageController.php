@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\KlasterILP;
 use App\Models\Post;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -84,8 +85,7 @@ class PostManageController extends Controller
         $validated['slug'] = $slug;
 
         // Sanitasi dasar HTML untuk konten teks kaya
-        $allowedTags = '<p><br><strong><em><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><blockquote><img><table><thead><tbody><tr><th><td>';
-        $validated['isi'] = strip_tags($validated['isi'], $allowedTags);
+        $validated['isi'] = Post::sanitizeRichText($validated['isi']);
 
         // Handle upload foto_thumbnail (disimpan di storage/app/public/thumbnails)
         if ($request->hasFile('foto_thumbnail')) {
@@ -156,8 +156,7 @@ class PostManageController extends Controller
             $validated['slug'] = $slug;
         }
 
-        $allowedTags = '<p><br><strong><em><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><blockquote><img><table><thead><tbody><tr><th><td>';
-        $validated['isi'] = strip_tags($validated['isi'], $allowedTags);
+        $validated['isi'] = Post::sanitizeRichText($validated['isi']);
 
         // Upload foto thumbnail baru jika ada
         if ($request->hasFile('foto_thumbnail')) {
@@ -197,6 +196,24 @@ class PostManageController extends Controller
         $post->update($validated);
 
         return redirect()->route('admin.posts.index')->with('success', 'Konten publikasi berhasil diperbarui.');
+    }
+
+    /**
+     * Unggah gambar sisipan di dalam editor teks kaya Trix pada form post.
+     */
+    public function uploadAttachment(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:jpeg,jpg,png,webp,gif', 'max:5120'],
+        ]);
+
+        $path = $request->file('file')->store('uploads/posts', 'public');
+        $url = asset('storage/' . $path);
+
+        return response()->json([
+            'url'  => $url,
+            'href' => $url,
+        ]);
     }
 
     /**

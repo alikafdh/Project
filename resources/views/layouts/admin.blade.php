@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'CMS Backoffice' }} - UPTD Puskesmas Cilimus</title>
+    <title>{{ $title ?? 'Panel Admin' }} - UPTD Puskesmas Cilimus</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

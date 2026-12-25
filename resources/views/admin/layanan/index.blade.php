@@ -147,7 +147,7 @@
                             <td class="px-5 py-3.5 text-xs text-slate-500">{{ $jadwal->keterangan ?: '-' }}</td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <x-admin.btn-edit @click="openEditModal(@js([
+                                    <x-admin.btn-edit @click="openEditModal({{ \Illuminate\Support\Js::from([
                                                 'kategori'   => $jadwal->kategori,
                                                 'hari'       => $selectedDays,
                                                 'jam_buka'   => $jadwal->jam_buka ? substr($jadwal->jam_buka, 0, 5) : '07:30',
@@ -155,8 +155,8 @@
                                                 'is_24_jam'  => $jadwal->is_24_jam,
                                                 'keterangan' => $jadwal->keterangan,
                                                 'urutan'     => $jadwal->urutan,
-                                            ]), '{{ route('admin.layanan.jadwal-buka.update', $jadwal) }}')" />
-                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.layanan.jadwal-buka.destroy', $jadwal) }}', @js($jadwal->kategoriLabel() . ' — ' . $jadwal->formatHariLabel()))" />
+                                            ]) }}, '{{ route('admin.layanan.jadwal-buka.update', $jadwal) }}')" />
+                                    <x-admin.btn-delete @click="openDeleteModal('{{ route('admin.layanan.jadwal-buka.destroy', $jadwal) }}', {{ \Illuminate\Support\Js::from($jadwal->kategoriLabel() . ' — ' . $jadwal->formatHariLabel()) }})" />
                                 </div>
                             </td>
                         </tr>

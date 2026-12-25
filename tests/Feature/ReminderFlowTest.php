@@ -408,4 +408,49 @@ class ReminderFlowTest extends TestCase
         $response->assertDontSee('success! message in queue');
         $response->assertDontSee('requestid');
     }
+
+    public function test_quick_test_form_autofills_phone_number_when_patient_is_selected(): void
+    {
+        Reminder::create([
+            'nama_pasien'    => 'Pasien Uji Auto Nomor',
+            'nomor_wa'       => '+6285156472095',
+            'klaster_id'     => $this->klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 10,
+            'jam_kirim'      => '08:00:00',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'aktif',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reminders.schedules'));
+
+        $response->assertOk();
+        $response->assertSee('x-model="quickTestReminderId"', false);
+        $response->assertSee('@change="loadQuickTestPatient()"', false);
+        $response->assertSee('x-model="quickTestPhone"', false);
+        $response->assertSee('+6285156472095');
+    }
+
+    public function test_patients_page_renders_valid_edit_modal_payload_without_uncompiled_at_js(): void
+    {
+        $patient = Reminder::create([
+            'nama_pasien'      => 'Ny. "Siti" O\'Connor',
+            'nomor_wa'         => '+6281234567890',
+            'klaster_id'       => $this->klaster->id,
+            'tipe_interval'    => 'sekali',
+            'hari_ke'          => null,
+            'tanggal_spesifik' => null,
+            'jam_kirim'        => '07:30:00',
+            'jadwal'           => null,
+            'template_pesan'   => "Baris 1 {nama_pasien}\nBaris 2 'kutip'",
+            'status'           => 'aktif',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reminders.patients'));
+
+        $response->assertOk();
+        $response->assertDontSee('@js(', false);
+        $response->assertSee('openEditModal(JSON.parse(', false);
+        $response->assertSee(route('admin.reminders.update', $patient), false);
+    }
 }
