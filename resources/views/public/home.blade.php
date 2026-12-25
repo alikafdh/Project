@@ -72,21 +72,21 @@
             }"
             x-init="setInterval(() => next(), 7000)"
             class="relative overflow-hidden bg-[#003822] text-white min-h-[540px] lg:min-h-[600px] flex items-center">
-        {{-- Background Banner Carousel Dinamis & Overlay Gelap --}}
+        {{-- Background Banner Carousel Dinamis & Overlay Transparan --}}
         <template x-for="(imgUrl, bgIdx) in bgImages" :key="bgIdx">
             <img :src="imgUrl"
                  alt="Banner UPTD Puskesmas Cilimus"
                  x-show="(activeSlide % bgImages.length) === bgIdx"
                  x-transition:enter="transition-opacity duration-700"
                  x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-35"
-                 class="absolute inset-0 w-full h-full object-cover object-center opacity-35">
+                 x-transition:enter-end="opacity-100"
+                 class="absolute inset-0 w-full h-full object-cover object-center">
         </template>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#002415]/95 via-[#003822]/90 to-[#054d2f]/80"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#002415]/70 via-[#003822]/45 to-[#054d2f]/20"></div>
 
         {{-- Dekorasi Pola Halus --}}
         <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
-        <div class="absolute right-12 bottom-12 w-72 h-72 rounded-full bg-[#2E7D32]/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-12 bottom-12 w-72 h-72 rounded-full bg-[#2E7D32]/10 blur-2xl pointer-events-none"></div>
 
         {{-- Tombol Panah Kiri / Kanan Slider Interaktif --}}
         <button type="button"
@@ -114,15 +114,15 @@
                     Memberikan pelayanan kesehatan tingkat pertama yang bermutu, ramah, dan terjangkau bagi masyarakat Kecamatan Cilimus.
                 </p>
 
-                {{-- Kutipan Komitmen --}}
+                {{-- Motto Pelayanan --}}
                 <div class="flex items-start gap-3 p-4 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm max-w-xl">
                     <span class="material-symbols-outlined text-emerald-300 text-[24px] flex-shrink-0 mt-0.5">format_quote</span>
                     <div>
-                        <p class="text-sm sm:text-base font-semibold italic text-white">
-                            “Melayani dengan Sepenuh Hati”
+                        <p class="text-xs font-bold tracking-wider text-emerald-200 mb-1">
+                            MOTTO Pelayanan Puskesmas Cilimus
                         </p>
-                        <p class="text-xs text-emerald-200/80 mt-0.5">
-                            Komitmen Mutu &amp; Keselamatan Pasien — UPTD Puskesmas Cilimus
+                        <p class="text-sm sm:text-base font-semibold italic text-white leading-snug">
+                            "KESEHATAN ANDA KEBANGGAAN KAMI, KAMI SIAP MELAYANI ANDA"
                         </p>
                     </div>
                 </div>
@@ -563,9 +563,20 @@
                             </div>
                         </div>
 
-                        <blockquote class="p-6 rounded-2xl bg-[#ECFDF5] border border-emerald-200/70 text-slate-800 text-base sm:text-lg italic leading-relaxed">
-                            “Dengan ini kami menyatakan sanggup menyelenggarakan pelayanan kesehatan sesuai standar pelayanan yang telah ditetapkan, dan apabila tidak menepati janji ini, kami siap menerima sanksi sesuai dengan peraturan perundang-undangan yang berlaku.”
-                        </blockquote>
+                        <ol class="p-5 sm:p-6 rounded-2xl bg-[#ECFDF5] border border-emerald-200/70 text-slate-800 text-sm sm:text-base leading-relaxed space-y-3">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                                <span>Berjanji dan sanggup untuk melaksanakan pelayanan sesuai dengan standar pelayanan.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                                <span>Memberikan pelayanan sesuai dengan kewajiban dan akan melakukan perbaikan secara terus-menerus.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-full bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                                <span>Bersedia untuk menerima sanksi, dan/atau memberikan kompensasi apabila pelayanan yang diberikan tidak sesuai standar.</span>
+                            </li>
+                        </ol>
 
                         <div>
                             <p class="text-base font-bold text-slate-900">Kepala UPTD Puskesmas Cilimus</p>

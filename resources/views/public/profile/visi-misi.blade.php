@@ -8,43 +8,31 @@
             'huruf' => 'C',
             'nama' => 'Cepat',
             'sub' => 'Sigap & Tanggap',
-            'deskripsi' => 'Bergerak tanggap dan responsif dalam menangani setiap kebutuhan pasien serta kegawatdaruratan medis 24 jam dengan alur pelayanan efisien.',
+            'deskripsi' => 'Memberikan pelayanan kesehatan secara cepat, sigap, dan tanggap sesuai prosedur untuk kenyamanan serta keselamatan pasien.',
+        ],
+        [
+            'huruf' => 'E',
+            'nama' => 'Edukatif',
+            'sub' => 'Informatif & Preventif',
+            'deskripsi' => 'Memberikan edukasi dan informasi kesehatan yang jelas agar masyarakat mampu menerapkan perilaku hidup bersih dan sehat.',
+        ],
+        [
+            'huruf' => 'R',
+            'nama' => 'Rapih',
+            'sub' => 'Tertib & Teratur',
+            'deskripsi' => 'Menjaga kerapihan lingkungan kerja, kelengkapan fasilitas, serta ketertiban administrasi dan arsip pelayanan di setiap unit.',
         ],
         [
             'huruf' => 'I',
             'nama' => 'Inovatif',
             'sub' => 'Kreatif & Adaptif',
-            'deskripsi' => 'Terus mengembangkan metode pelayanan kesehatan primer, digitalisasi layanan, dan edukasi pemberdayaan masyarakat kecamatan.',
+            'deskripsi' => 'Terus mengembangkan ide, metode pelayanan primer, serta pemanfaatan teknologi informasi guna meningkatkan mutu layanan.',
         ],
         [
-            'huruf' => 'L',
-            'nama' => 'Loyal',
-            'sub' => 'Pengabdian Tulus',
-            'deskripsi' => 'Menjunjung tinggi sumpah profesi kesehatan, dedikasi terhadap institusi pemerintah daerah, serta kesetiaan melayani seluruh lapisan warga.',
-        ],
-        [
-            'huruf' => 'I',
-            'nama' => 'Integritas',
-            'sub' => 'Jujur & Transparan',
-            'deskripsi' => 'Bertindak selaras antara ucapan dan perbuatan, menolak segala bentuk gratifikasi, dan menjaga kerahasiaan data rekam medis pasien.',
-        ],
-        [
-            'huruf' => 'M',
-            'nama' => 'Mutu',
-            'sub' => 'Standar Terbaik',
-            'deskripsi' => 'Berpegang teguh pada SOP klinis Kemenkes RI, sterilitas instrumen medis, keselamatan pasien, dan evaluasi mutu layanan berkala.',
-        ],
-        [
-            'huruf' => 'U',
-            'nama' => 'Unggul',
-            'sub' => 'Humanis & Profesional',
-            'deskripsi' => 'Menampilkan kompetensi medis unggulan dan pelayanan penuh empati, khususnya bagi ibu hamil, balita, lansia, dan penyandang disabilitas.',
-        ],
-        [
-            'huruf' => 'S',
-            'nama' => 'Santun & Sinergis',
-            'sub' => 'Ramah & Kolaboratif',
-            'deskripsi' => 'Menerapkan budaya senyum, sapa, salam, sopan, dan santun serta membangun sinergi lintas sektor bersama kader desa dan perangkat kecamatan.',
+            'huruf' => 'A',
+            'nama' => 'Aman',
+            'sub' => 'Sesuai Standar Mutu',
+            'deskripsi' => 'Menjamin keamanan, sterilitas, serta keselamatan pasien dan petugas sesuai standar operasional prosedur pelayanan kesehatan.',
         ],
     ];
 @endphp
@@ -74,9 +62,7 @@
                     <span>Visi UPTD Puskesmas Cilimus</span>
                 </span>
 
-                <blockquote class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-emerald-950">
-                    “{{ $profil->visi }}”
-                </blockquote>
+                <blockquote class="text-xl sm:text-2xl lg:text-3xl font-bold leading-snug text-emerald-950 whitespace-pre-line">{{ $profil->visi ?: "KUNINGAN “MELESAT”\n(Maju, Empowering, LEStari, Agamis, Tangguh)" }}</blockquote>
 
                 <div class="w-20 h-1 bg-[#2E7D32] mx-auto rounded-full"></div>
             </div>
@@ -125,15 +111,15 @@
     </section>
 
     {{-- ======================================================================= --}}
-    {{-- 3. TATA NILAI "C-I-L-I-M-U-S" (7 KARTU AKRONIM HORIZONTAL)              --}}
+    {{-- 3. TATA NILAI "CERIA" (5 KARTU AKRONIM HORIZONTAL)                      --}}
     {{-- ======================================================================= --}}
     <section class="bg-slate-50 py-14 border-t border-slate-200/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Budaya Kerja &amp; Etos Pelayanan</span>
-                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">Tata Nilai “C-I-L-I-M-U-S”</h3>
+                <h3 class="text-2xl sm:text-3xl font-bold text-slate-900">Tata Nilai “CERIA”</h3>
                 <p class="text-sm text-slate-600">
-                    Akronim identitas lokal Kecamatan Cilimus yang menjadi prinsip moral seluruh tenaga medis, paramedis, dan staf administrasi.
+                    Prinsip budaya kerja aparatur UPTD Puskesmas Cilimus dalam memberikan pelayanan kesehatan yang cepat, edukatif, rapih, inovatif, dan aman.
                 </p>
             </div>
 

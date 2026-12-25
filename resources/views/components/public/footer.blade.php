@@ -125,8 +125,8 @@
                     </li>
                     <li class="flex items-center gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-emerald-300 flex-shrink-0">mail</span>
-                        <a href="mailto:{{ $profil->email ?? 'puskesmascilimus@kuningankab.go.id' }}" class="hover:text-emerald-300 transition-colors break-all">
-                            {{ $profil->email ?? 'puskesmascilimus@kuningankab.go.id' }}
+                        <a href="mailto:{{ $profil->email ?? 'puskesmascilimusceria@gmail.com' }}" class="hover:text-emerald-300 transition-colors break-all">
+                            {{ $profil->email ?? 'puskesmascilimusceria@gmail.com' }}
                         </a>
                     </li>
                     <li class="flex items-center gap-2.5">

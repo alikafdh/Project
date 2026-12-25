@@ -161,7 +161,8 @@ class AdminCmsTest extends TestCase
 
         $this->get(route('public.services.alur'))
             ->assertOk()
-            ->assertSee('diagram-alur-pelayanan-cilimus.png');
+            ->assertSee('diagram-alur-pelayanan-cilimus.jpg');
+        $this->assertFileExists(public_path('assets/img/diagram-alur-pelayanan-cilimus.jpg'));
     }
 
     public function test_jadwal_buka_puskesmas_formats_selected_days_and_hours_consistently(): void
@@ -974,6 +975,8 @@ class AdminCmsTest extends TestCase
         $response->assertOk();
         $response->assertSee('https://www.instagram.com/_puskesmascilimus/', false);
         $response->assertSee('https://web.facebook.com/puskesmas.cilimus.1', false);
+        $response->assertSee('https://www.tiktok.com/@pkmcilimusceria', false);
+        $response->assertSee('TikTok Puskesmas Cilimus');
         $response->assertDontSee('YouTube Puskesmas Cilimus');
     }
 
@@ -1039,7 +1042,9 @@ class AdminCmsTest extends TestCase
         $this->get(route('public.services.alur'))
             ->assertOk()
             ->assertDontSee('Standar Pelayanan Publik')
-            ->assertDontSee('Ramah, Cepat');
+            ->assertDontSee('Ramah, Cepat')
+            ->assertDontSee('Tersedia Pembayaran Non-Tunai QRIS Resmi')
+            ->assertDontSee('TUNAI / QRIS');
     }
 
     public function test_public_pages_display_updated_hotline_number(): void
@@ -1140,5 +1145,55 @@ class AdminCmsTest extends TestCase
         $this->assertNotFalse($deleteFormPos);
         $this->assertGreaterThan($readPos, $deleteFormPos);
         $this->assertStringContainsString('</form>', substr($html, $readPos, $deleteFormPos - $readPos));
+    }
+
+    public function test_public_home_carousel_uses_more_transparent_green_overlay(): void
+    {
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertSee('from-[#002415]/70 via-[#003822]/45 to-[#054d2f]/20', false);
+        $response->assertDontSee('from-[#002415]/95 via-[#003822]/90 to-[#054d2f]/80', false);
+        $response->assertDontSee('opacity-35', false);
+    }
+
+    public function test_public_pages_display_updated_visi_maklumat_and_tata_nilai_ceria(): void
+    {
+        $home = $this->get(route('public.home'));
+        $home->assertOk();
+        $home->assertSee('Berjanji dan sanggup untuk melaksanakan pelayanan sesuai dengan standar pelayanan.');
+        $home->assertSee('Memberikan pelayanan sesuai dengan kewajiban dan akan melakukan perbaikan secara terus-menerus.');
+        $home->assertSee('Bersedia untuk menerima sanksi, dan/atau memberikan kompensasi apabila pelayanan yang diberikan tidak sesuai standar.');
+
+        $visiMisi = $this->get(route('public.profile.visi-misi'));
+        $visiMisi->assertOk();
+        $visiMisi->assertSee('KUNINGAN “MELESAT”');
+        $visiMisi->assertSee('(Maju, Empowering, LEStari, Agamis, Tangguh)');
+        $visiMisi->assertSee('Tata Nilai “CERIA”');
+        $visiMisi->assertSeeInOrder(['Cepat', 'Edukatif', 'Rapih', 'Inovatif', 'Aman']);
+        $visiMisi->assertDontSee('Tata Nilai “C-I-L-I-M-U-S”');
+    }
+
+    public function test_public_pages_display_updated_official_email(): void
+    {
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('puskesmascilimusceria@gmail.com')
+            ->assertDontSee('puskesmascilimus@kuningankab.go.id');
+
+        $this->get(route('public.feedback.index'))
+            ->assertOk()
+            ->assertSee('puskesmascilimusceria@gmail.com')
+            ->assertDontSee('puskesmascilimus@kuningankab.go.id');
+    }
+
+    public function test_public_home_banner_displays_updated_motto(): void
+    {
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertSee('MOTTO Pelayanan Puskesmas Cilimus');
+        $response->assertSee('"KESEHATAN ANDA KEBANGGAAN KAMI, KAMI SIAP MELAYANI ANDA"', false);
+        $response->assertDontSee('“Melayani dengan Sepenuh Hati”');
     }
 }

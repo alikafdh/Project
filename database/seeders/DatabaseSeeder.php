@@ -13,15 +13,39 @@ use App\Models\Reminder;
 use App\Models\ReminderLog;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Salin aset gambar bawaan seeder ke disk publik agar langsung tampil setelah seeding.
+     */
+    private function seedPublicMediaAssets(): void
+    {
+        $assetsRoot = database_path('seeders/assets');
+
+        if (! File::isDirectory($assetsRoot)) {
+            return;
+        }
+
+        foreach (File::allFiles($assetsRoot) as $file) {
+            $relativePath = str_replace('\\', '/', $file->getRelativePathname());
+
+            if (! Storage::disk('public')->exists($relativePath)) {
+                Storage::disk('public')->put($relativePath, File::get($file->getRealPath()));
+            }
+        }
+    }
+
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
+        $this->seedPublicMediaAssets();
+
         // 1. SEED AKUN ADMIN & PETUGAS (Password default: 'password')
         $superadmin = User::firstOrCreate(
             ['username' => 'superadmin'],
@@ -48,7 +72,7 @@ class DatabaseSeeder extends Seeder
         // 2. SEED PROFIL PUSKESMAS CILIMUS
         if (ProfilPuskesmas::count() === 0) {
             ProfilPuskesmas::create([
-                'visi' => 'Terwujudnya Pelayanan Kesehatan yang Bermutu, Adil, Merata, dan Terjangkau Menuju Masyarakat Cilimus Sehat dan Mandiri.',
+                'visi' => "KUNINGAN “MELESAT”\n(Maju, Empowering, LEStari, Agamis, Tangguh)",
                 'misi' => [
                     'Memberikan pelayanan kesehatan tingkat pertama yang komprehensif, bermutu, dan berorientasi pada kepuasan pasien.',
                     'Meningkatkan tata kelola manajemen puskesmas yang transparan, akuntabel, dan berbasis teknologi informasi.',
@@ -59,12 +83,12 @@ class DatabaseSeeder extends Seeder
                 ],
                 'wilayah_kerja'     => 'UPTD Puskesmas Kecamatan Cilimus terdiri dari 7 desa binaan dengan cakupan luas wilayah 14,77 km² dan jumlah penduduk sasaran 39.011 jiwa.',
                 'luas_wilayah'      => '14,77 km²',
-                'logo'              => 'uploads/profil/logo-puskesmas.png',
-                'strukt_organisasi' => 'uploads/profil/sotk-cilimus-2024.png',
+                'logo'              => 'uploads/profil/logo-puskesmas.jpg',
+                'strukt_organisasi' => 'uploads/profil/sotk-cilimus.jpg',
                 'foto_fasilitas'    => 'uploads/profil/gedung-puskesmas.jpg',
                 'no_telepon'        => '(0232) 614403',
                 'alamat'            => 'Jl. Raya Cilimus No. 219, Kec. Cilimus, Kab. Kuningan, Jawa Barat 45556',
-                'email'             => 'puskesmascilimus@kuningankab.go.id',
+                'email'             => 'puskesmascilimusceria@gmail.com',
                 'koordinat_peta'    => '-6.874796567264648,108.49436727408839',
                 'wa_number'         => '6281123456789',
             ]);

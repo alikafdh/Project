@@ -45,7 +45,7 @@
             </div>
 
             <figure class="w-full bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <img src="{{ asset('assets/img/diagram-alur-pelayanan-cilimus.png') }}"
+                <img src="{{ asset('assets/img/diagram-alur-pelayanan-cilimus.jpg') }}"
                      alt="Standar Operasional Prosedur (SOP) Alur Pelayanan Pasien UPTD Puskesmas Cilimus"
                      class="w-full h-auto rounded-xl" />
                 <figcaption class="text-center text-sm text-slate-500 mt-3 font-medium">Gambar: Standar Operasional Prosedur (SOP) Alur Pelayanan Pasien UPTD Puskesmas Cilimus</figcaption>
@@ -181,14 +181,6 @@
                                 <span><strong>Tindakan Khusus &amp; Lab Lanjutan:</strong> Dikenakan tarif retribusi sesuai rincian Perda melalui kuitansi resmi BLUD.</span>
                             </li>
                         </ul>
-                    </div>
-
-                    <div class="mt-6 p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[18px] text-[#2E7D32]">qr_code_2</span>
-                            <span>Tersedia Pembayaran Non-Tunai QRIS Resmi</span>
-                        </span>
-                        <span class="font-bold text-[#003822]">TUNAI / QRIS</span>
                     </div>
                 </div>
             </div>

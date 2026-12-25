@@ -6,7 +6,7 @@
 
     $waNumber = $profil->wa_number ?? '6281123456789';
     $noTelepon = $profil->no_telepon ?? '(0232) 614403';
-    $email = $profil->email ?? 'puskesmascilimus@kuningankab.go.id';
+    $email = $profil->email ?? 'puskesmascilimusceria@gmail.com';
     $mapsRouteUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode('UPTD Puskesmas Cilimus,-6.874796567264648,108.49436727408839');
 @endphp
 

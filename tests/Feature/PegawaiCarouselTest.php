@@ -437,4 +437,23 @@ class PegawaiCarouselTest extends TestCase
         $downloadResponse->assertOk();
         $downloadResponse->assertHeader('content-disposition', 'attachment; filename=bagan-struktur-organisasi-puskesmas-cilimus.png');
     }
+
+    public function test_database_seeder_copies_active_photo_assets_to_public_disk(): void
+    {
+        Storage::fake('public');
+
+        $this->seed(DatabaseSeeder::class);
+
+        $profil = ProfilPuskesmas::firstOrFail();
+        Storage::disk('public')->assertExists($profil->logo);
+        Storage::disk('public')->assertExists($profil->foto_fasilitas);
+        Storage::disk('public')->assertExists($profil->strukt_organisasi);
+
+        foreach (Carousel::all() as $carousel) {
+            Storage::disk('public')->assertExists($carousel->gambar);
+        }
+
+        Storage::disk('public')->assertExists('uploads/pegawai/kepala-puskesmas.jpg');
+        Storage::disk('public')->assertExists('uploads/pegawai/koordinator-lab.jpg');
+    }
 }
