@@ -181,32 +181,59 @@
                     @endforeach
                 </div>
 
-                <div class="divide-y divide-slate-100">
-                    @forelse($upcomingReminders as $item)
-                        <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="font-bold text-sm text-slate-800 truncate">{{ $item->nama_pasien }}</div>
-                                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
-                                    <span class="font-semibold text-[#2E7D32]">{{ $item->jadwal ?? ucfirst($item->tipe_interval) }}</span>
-                                    <span>•</span>
-                                    <span class="font-mono">{{ $item->jam_kirim ? substr($item->jam_kirim, 0, 5) : '08:00' }} WIB</span>
-                                    @if($item->next_run_at)
-                                        <span>•</span>
-                                        <span class="text-slate-400">Berikutnya: {{ $item->next_run_at->format('d M Y H:i') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <button type="button"
-                                    @click="selectedPatientId = '{{ $item->id }}'; loadSelectedPatient(); document.getElementById('form-buat-jadwal').scrollIntoView({ behavior: 'smooth' })"
-                                    class="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors whitespace-nowrap">
-                                Atur Jadwal
-                            </button>
-                        </div>
-                    @empty
-                        <div class="py-8 text-center text-xs text-slate-400">
-                            Belum ada jadwal reminder aktif. Daftarkan pasien melalui tab <strong>Pasien Terdaftar</strong>.
-                        </div>
-                    @endforelse
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider font-semibold">
+                                <th class="py-3 px-3 text-center w-10">No</th>
+                                <th class="py-3 px-3">Pasien</th>
+                                <th class="py-3 px-3">Klaster</th>
+                                <th class="py-3 px-3">Jadwal &amp; Jam</th>
+                                <th class="py-3 px-3 whitespace-nowrap">Kirim Berikutnya</th>
+                                <th class="py-3 px-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            @forelse($upcomingReminders as $index => $item)
+                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="py-3 px-3 text-center font-mono text-slate-400">
+                                        {{ $index + 1 }}
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <div class="font-bold text-slate-800">{{ $item->nama_pasien }}</div>
+                                        <div class="text-[11px] font-mono text-slate-400">{{ $item->nomor_wa }}</div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        @if($item->klaster)
+                                            <span class="font-medium text-slate-700">{{ $item->klaster->nama }}</span>
+                                        @else
+                                            <span class="text-slate-400">Umum</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <div class="font-semibold text-[#2E7D32]">{{ $item->jadwal ?? ucfirst($item->tipe_interval) }}</div>
+                                        <div class="text-[11px] font-mono text-slate-500 mt-0.5">{{ $item->jam_kirim ? substr($item->jam_kirim, 0, 5) : '08:00' }} WIB</div>
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">
+                                        {{ $item->next_run_at ? $item->next_run_at->format('d M Y H:i') : '-' }}
+                                    </td>
+                                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                                        <button type="button"
+                                                @click="selectedPatientId = '{{ $item->id }}'; loadSelectedPatient(); document.getElementById('form-buat-jadwal').scrollIntoView({ behavior: 'smooth' })"
+                                                class="px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold text-[#2E7D32] hover:bg-emerald-50 transition-colors whitespace-nowrap">
+                                            Atur Jadwal
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-8 px-4 text-center text-xs text-slate-400">
+                                        Belum ada jadwal reminder aktif. Daftarkan pasien melalui tab <strong>Pasien Terdaftar</strong>.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

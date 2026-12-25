@@ -73,13 +73,10 @@
 
         <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
-        <!-- Avatar Inisial Admin -->
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-[#2E7D32] text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                {{ strtoupper(substr(auth()->user()->nama_lengkap ?? 'A', 0, 2)) }}
-            </div>
-            <div class="hidden lg:flex flex-col text-left">
-                <span class="text-xs font-semibold text-slate-700 truncate max-w-[130px]" title="{{ auth()->user()->nama_lengkap ?? 'Admin' }}">
+        <!-- Profil Admin Tunggal (Kanan Atas) -->
+        <div data-admin-profile class="flex items-center">
+            <div class="flex flex-col text-right">
+                <span class="text-xs font-semibold text-slate-700 truncate max-w-[160px]" title="{{ auth()->user()->nama_lengkap ?? 'Admin' }}">
                     {{ auth()->user()->nama_lengkap ?? 'Admin' }}
                 </span>
                 <span class="text-[10px] text-slate-400 capitalize">

@@ -615,6 +615,17 @@ class AdminCmsTest extends TestCase
         $response->assertSee('toggleSidebar()', false);
         $response->assertSee('data-admin-sidebar', false);
         $response->assertSee('data-admin-main', false);
+        $response->assertSee('data-admin-profile', false);
+
+        // Profil admin hanya tampil 1 kali di topbar kanan atas tanpa avatar bulat, tidak duplikat di sidebar
+        $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'data-admin-profile'));
+        $this->assertStringNotContainsString('w-8 h-8 rounded-full bg-[#2E7D32] text-white', $html);
+        $asideEnd = strpos($html, '</aside>');
+        $this->assertNotFalse($asideEnd);
+        $sidebarHtml = substr($html, 0, $asideEnd);
+        $this->assertStringNotContainsString('Petugas Bidan', $sidebarHtml);
+        $this->assertStringContainsString('Petugas Bidan', substr($html, $asideEnd));
 
         // Regular admin should not see user management link
         $response->assertDontSee(route('admin.users.index'));

@@ -172,23 +172,6 @@
 
     <!-- 3. Footer Sidebar -->
     <div class="p-3 border-t border-white/10 bg-[#002918] flex-shrink-0">
-        <!-- Info Profil Petugas -->
-        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-full bg-[#2E7D32] flex items-center justify-center text-white font-bold text-xs flex-shrink-0 shadow-sm">
-                    {{ strtoupper(substr(auth()->user()->nama_lengkap ?? 'A', 0, 2)) }}
-                </div>
-                <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-white truncate" title="{{ auth()->user()->nama_lengkap ?? 'Petugas' }}">
-                        {{ auth()->user()->nama_lengkap ?? 'Petugas' }}
-                    </span>
-                    <span class="text-[10px] text-emerald-400 font-medium capitalize truncate">
-                        {{ auth()->user()->peran ?? 'Admin' }}
-                    </span>
-                </div>
-            </div>
-        </div>
-
         <!-- Tombol Keluar (POST ke route('admin.logout')) -->
         <form method="POST" action="{{ route('admin.logout') }}">
             @csrf

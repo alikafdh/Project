@@ -453,4 +453,50 @@ class ReminderFlowTest extends TestCase
         $response->assertSee('openEditModal(JSON.parse(', false);
         $response->assertSee(route('admin.reminders.update', $patient), false);
     }
+
+    public function test_schedules_view_renders_upcoming_reminders_as_table_with_klaster_badges(): void
+    {
+        Reminder::create([
+            'nama_pasien'    => 'Bapak Hendra Tabel',
+            'nomor_wa'       => '+6281234567899',
+            'klaster_id'     => $this->klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 15,
+            'jam_kirim'      => '09:30:00',
+            'jadwal'         => 'Setiap Tgl 15',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'aktif',
+            'next_run_at'    => Carbon::create(2026, 12, 30, 9, 30, 0),
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reminders.schedules'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            'Jadwal Terdekat &amp; Sebaran Klaster',
+            'Klaster 2: Pelayanan Ibu &amp; Anak',
+            '<table',
+            'Pasien',
+            'Klaster',
+            'Jadwal &amp; Jam',
+            'Kirim Berikutnya',
+            'Aksi',
+            'Bapak Hendra Tabel',
+            '+6281234567899',
+            'Klaster 2: Pelayanan Ibu &amp; Anak',
+            'Setiap Tgl 15',
+            '09:30 WIB',
+            '30 Dec 2026 09:30',
+            'Atur Jadwal',
+            '</table>',
+        ], false);
+
+        $html = $response->getContent();
+        $tableStart = strpos($html, '<table');
+        $tableEnd = strpos($html, '</table>', (int) $tableStart);
+        $this->assertNotFalse($tableStart);
+        $this->assertNotFalse($tableEnd);
+        $tableHtml = substr($html, $tableStart, $tableEnd - $tableStart);
+        $this->assertStringNotContainsString('rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200', $tableHtml);
+    }
 }
