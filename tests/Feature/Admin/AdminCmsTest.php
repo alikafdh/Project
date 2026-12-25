@@ -649,6 +649,10 @@ class AdminCmsTest extends TestCase
         $response->assertSee('UPTD Puskesmas Cilimus — Backoffice');
         $response->assertSee('Melayani dengan Sepenuh Hati');
         $response->assertSee('Masuk ke Dashboard');
+        $response->assertDontSee('Integrasi SATUSEHAT');
+        $response->assertDontSee('Integrasi Layanan Primer (ILP) Klaster 1 - 5');
+        $response->assertDontSee('Rekam Medis Elektronik (RME) Terenkripsi');
+        $response->assertDontSee('Sistem Terakreditasi Paripurna Kemenkes RI');
     }
 
     public function test_authenticated_admin_is_redirected_to_dashboard_from_login_screen(): void

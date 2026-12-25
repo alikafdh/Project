@@ -57,50 +57,13 @@
                 Sistem Informasi Manajemen & Pelayanan Kesehatan Terpadu
             </h2>
 
-            <p class="text-emerald-100/75 text-sm lg:text-base leading-relaxed mb-8 max-w-lg">
+            <p class="text-emerald-100/75 text-sm lg:text-base leading-relaxed max-w-lg">
                 Platform sentral pengelolaan data rekam medis, antrean poli, layanan ILP, serta operasional fasilitas kesehatan secara realtime dan aman.
             </p>
-
-            <!-- Kartu Keunggulan Sistem -->
-            <div class="space-y-3 max-w-md">
-                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/[0.07] backdrop-blur-sm border border-white/10 transition-all hover:bg-white/[0.12]">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">sync_saved_locally</span>
-                    </div>
-                    <div>
-                        <div class="text-sm font-semibold text-white">Integrasi SATUSEHAT & BPJS PCare</div>
-                        <div class="text-xs text-emerald-200/70">Sinkronisasi data rekam medis terstandar nasional</div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/[0.07] backdrop-blur-sm border border-white/10 transition-all hover:bg-white/[0.12]">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">hub</span>
-                    </div>
-                    <div>
-                        <div class="text-sm font-semibold text-white">Integrasi Layanan Primer (ILP) Klaster 1 - 5</div>
-                        <div class="text-xs text-emerald-200/70">Alur siklus hidup komprehensif dari bumil hingga lansia</div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/[0.07] backdrop-blur-sm border border-white/10 transition-all hover:bg-white/[0.12]">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">lock</span>
-                    </div>
-                    <div>
-                        <div class="text-sm font-semibold text-white">Rekam Medis Elektronik (RME) Terenkripsi</div>
-                        <div class="text-xs text-emerald-200/70">Keamanan data pasien berstandar kriptografi SHA-256</div>
-                    </div>
-                </div>
-            </div>
         </div>
 
-        <!-- Footer Kolom Kiri: Kredensial Resmi -->
-        <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-emerald-200/60">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[16px] text-emerald-400">verified</span>
-                <span class="font-medium text-emerald-100">Sistem Terakreditasi Paripurna Kemenkes RI</span>
-            </div>
+        <!-- Footer Kolom Kiri -->
+        <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-end text-xs text-emerald-200/60">
             <div>© {{ date('Y') }} UPTD Puskesmas Cilimus</div>
         </div>
     </div>
