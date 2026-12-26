@@ -317,8 +317,7 @@
                             <th class="py-2.5 px-4" scope="col">Nama Pasien</th>
                             <th class="py-2.5 px-3" scope="col">No WA</th>
                             <th class="py-2.5 px-3" scope="col">Status</th>
-                            <th class="py-2.5 px-4" scope="col">Keterangan / Pesan Terkirim</th>
-                            <th class="py-2.5 px-4 rounded-r-lg text-right" scope="col">Rincian</th>
+                            <th class="py-2.5 px-4 rounded-r-lg" scope="col">Keterangan / Pesan Terkirim</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -360,19 +359,10 @@
                                 <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate" title="{{ $log->pesan_terkirim ?? $log->formattedKeterangan() }}">
                                     {{ $log->formattedKeterangan() !== '-' ? $log->formattedKeterangan() : \Illuminate\Support\Str::limit($log->pesan_terkirim, 45) }}
                                 </td>
-
-                                <!-- Rincian Tombol -->
-                                <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <a href="{{ route('admin.reminders.logs') }}" 
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#2E7D32] transition-colors">
-                                        <span class="material-symbols-outlined text-[15px]">visibility</span>
-                                        <span>Rincian</span>
-                                    </a>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                                <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
                                     Belum ada catatan log transmisi pesan reminder WhatsApp.
                                 </td>
                             </tr>

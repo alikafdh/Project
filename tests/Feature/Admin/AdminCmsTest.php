@@ -65,6 +65,7 @@ class AdminCmsTest extends TestCase
         $response->assertSee('Konten Terbaru');
         $response->assertSee('Saran Terkini');
         $response->assertSee('Log Reminder Terakhir');
+        $response->assertDontSee('>Rincian<', false);
         $response->assertViewHasAll([
             'totalPost',
             'totalPasienReminder',
@@ -74,6 +75,30 @@ class AdminCmsTest extends TestCase
             'saranTerkini',
             'logReminderTerakhir',
         ]);
+
+        $klaster = KlasterILP::create(['nama' => 'Klaster Test Dashboard', 'slug' => 'klaster-test-dashboard']);
+        $reminder = Reminder::create([
+            'nama_pasien'    => 'Pasien Log Dashboard',
+            'nomor_wa'       => '+6281234567890',
+            'klaster_id'     => $klaster->id,
+            'tipe_interval'  => 'bulanan',
+            'hari_ke'        => 10,
+            'jam_kirim'      => '08:00:00',
+            'template_pesan' => 'Halo {nama_pasien}',
+            'status'         => 'aktif',
+        ]);
+        ReminderLog::create([
+            'reminder_id'    => $reminder->id,
+            'waktu_kirim'    => now(),
+            'pesan_terkirim' => 'Halo Pasien Log Dashboard',
+            'status'         => 'berhasil',
+            'keterangan'     => 'Uji Transmisi Manual: {"status":true,"detail":"success! message in queue"}',
+        ]);
+
+        $withLogs = $this->actingAs($this->petugas)->get('/admin/dashboard');
+        $withLogs->assertOk();
+        $withLogs->assertSee('Pasien Log Dashboard');
+        $withLogs->assertDontSee('>Rincian<', false);
     }
 
     public function test_admin_can_create_klaster_ilp(): void
